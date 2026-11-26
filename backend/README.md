@@ -13,8 +13,9 @@ Clang 18 is used in the supplied Dockerfile so the service can request C23 and C
 ## Local setup (Windows)
 
 1. Install LLVM/Clang for Windows from the official LLVM releases: https://releases.llvm.org/
-2. Add the LLVM bin directory to PATH.
-3. Open a new PowerShell terminal and verify:
+2. Install a compatible C/C++ toolchain and Windows SDK as well. The Clang executable alone does not provide the system C/C++ headers; Visual Studio Build Tools with the Desktop development with C++ workload is a straightforward option.
+3. Add the LLVM bin directory to PATH.
+4. Open a new PowerShell terminal and verify:
 
        clang --version
        clang++ --version
