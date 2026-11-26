@@ -209,3 +209,31 @@ Building C·FLOW to make understanding code execution more visual, interactive, 
 ## License
 
 This project is currently under development. License information will be added as the project approaches its first public release.
+
+---
+
+## Frontend API configuration
+
+The frontend reads its backend base URL from `VITE_API_BASE_URL`.
+
+### Local development
+
+The repository includes `.env.development`:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000
+```
+
+Vite loads this file automatically in development mode. Restart `npm run dev` after changing environment files.
+
+### Production
+
+Do not point a deployed frontend at `localhost`. Set `VITE_API_BASE_URL` in the frontend host's environment settings to the actual deployed backend URL, for example:
+
+```env
+VITE_API_BASE_URL=https://your-cflow-backend.onrender.com
+```
+
+The `.env.production.example` file is a template only; it is not loaded automatically. Set the real value in Vercel's project environment variables and rebuild/redeploy the frontend after changing it.
+
+When no production URL is configured, the API helper shows a configuration error rather than silently attempting to contact a visitor's own computer.

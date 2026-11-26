@@ -4,6 +4,7 @@ import { animateVariableUpdate } from "./animations/animateVariableUpdate";
 import { animateConditionEvaluation } from "./animations/animateConditionEvaluation";
 import FlowGraph from "./components/FlowGraph";
 import { playLoopSound } from "./animations/executionSound";
+import { getAnalyzeEndpoint } from "./config/api";
 import {
   Show,
   SignInButton,
@@ -377,7 +378,7 @@ function App() {
         language === "C++" ? "cpp" : "c";
 
       const response = await fetch(
-        "http://localhost:5000/api/analyze",
+        getAnalyzeEndpoint(),
         {
           method: "POST",
           headers: {
