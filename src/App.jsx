@@ -1318,8 +1318,8 @@ function App() {
                 opacity-45
               "
             >
-              {analysisResult
-                ? "backend analysis"
+              {analysisResult?.compiler?.status === "passed"
+                ? `CLANG ${analysisResult.compiler.standard} · LEGACY VISUALIZER`
                 : `${codeLines.length} lines`}
             </span>
           </div>
@@ -1460,11 +1460,16 @@ function App() {
                     key={`${diagnostic.severity}-${diagnostic.line}-${diagnostic.column}-${index}`}
                     type="button"
                     onClick={() => {
-                      if (!textareaRef.current || !diagnostic.line) return;
+                      if (
+                        !textareaRef.current ||
+                        !diagnostic.line ||
+                        !["input.c", "input.cpp"].includes(diagnostic.file)
+                      ) return;
                       const lines = code.split(/\r?\n/);
+                      const newlineWidth = code.includes("\r\n") ? 2 : 1;
                       const lineStart = lines
                         .slice(0, diagnostic.line - 1)
-                        .reduce((total, line) => total + line.length + 1, 0);
+                        .reduce((total, line) => total + line.length + newlineWidth, 0);
                       const position = lineStart + Math.max(0, (diagnostic.column || 1) - 1);
                       textareaRef.current.focus();
                       textareaRef.current.setSelectionRange(position, position);
