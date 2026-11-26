@@ -89,6 +89,7 @@ function App() {
   const [analysisResult, setAnalysisResult] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState(null);
+  const [analysisDiagnostics, setAnalysisDiagnostics] = useState([]);
 
   const textareaRef = useRef(null);
   const lineNumberRef = useRef(null);
@@ -153,6 +154,7 @@ function App() {
     setAnalyzedCode(starter);
     setAnalysisResult(null);
     setAnalysisError(null);
+    setAnalysisDiagnostics([]);
 
     setCurrentStep(0);
     setUpdatedVariable(null);
@@ -367,6 +369,8 @@ function App() {
 
     setIsAnalyzing(true);
     setAnalysisError(null);
+    setAnalysisDiagnostics([]);
+    setAnalysisResult(null);
 
     try {
       const backendLanguage =
@@ -397,6 +401,7 @@ function App() {
       }
 
       if (!response.ok || !data?.success) {
+        setAnalysisDiagnostics(Array.isArray(data?.diagnostics) ? data.diagnostics : []);
         throw new Error(
           data?.message ||
             data?.error ||
@@ -433,6 +438,7 @@ function App() {
         ...data,
         execution: normalizedExecution,
       });
+      setAnalysisDiagnostics(Array.isArray(data?.compiler?.diagnostics) ? data.compiler.diagnostics : []);
 
       setAnalyzedCode(code);
       setCurrentStep(0);
@@ -1396,6 +1402,7 @@ function App() {
                   setCode(event.target.value);
                   setAnalysisResult(null);
                   setAnalysisError(null);
+                  setAnalysisDiagnostics([]);
                 }}
                 onScroll={handleCodeScroll}
                 spellCheck={false}
@@ -1427,6 +1434,66 @@ function App() {
             </div>
 
           </div>
+
+          {analysisDiagnostics.length > 0 && (
+            <div
+              className="
+                max-h-[112px]
+                shrink-0
+                space-y-1
+                overflow-y-auto
+                border-t-2
+                border-[#171717]
+                bg-[#FFF1EE]
+                px-4
+                py-2
+              "
+              aria-label="Compiler diagnostics"
+            >
+              {analysisDiagnostics.map((diagnostic, index) => {
+                const location = diagnostic.line
+                  ? `${diagnostic.file || "source"}:${diagnostic.line}:${diagnostic.column || 1}`
+                  : diagnostic.file || "Compiler";
+
+                return (
+                  <button
+                    key={`${diagnostic.severity}-${diagnostic.line}-${diagnostic.column}-${index}`}
+                    type="button"
+                    onClick={() => {
+                      if (!textareaRef.current || !diagnostic.line) return;
+                      const lines = code.split(/\r?\n/);
+                      const lineStart = lines
+                        .slice(0, diagnostic.line - 1)
+                        .reduce((total, line) => total + line.length + 1, 0);
+                      const position = lineStart + Math.max(0, (diagnostic.column || 1) - 1);
+                      textareaRef.current.focus();
+                      textareaRef.current.setSelectionRange(position, position);
+                    }}
+                    className="
+                      flex
+                      w-full
+                      items-start
+                      gap-3
+                      text-left
+                      font-mono
+                      text-[10px]
+                      leading-4
+                      hover:bg-white/70
+                    "
+                    title="Jump to diagnostic location"
+                  >
+                    <span
+                      className={diagnostic.severity === "warning" ? "shrink-0 font-black text-[#805600]" : "shrink-0 font-black text-[#8B1E1E]"}
+                    >
+                      {String(diagnostic.severity || "error").toUpperCase()}
+                    </span>
+                    <span className="shrink-0 opacity-55">{location}</span>
+                    <span className="min-w-0 break-words">{diagnostic.message}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* EDITOR FOOTER */}
 

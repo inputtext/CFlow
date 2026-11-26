@@ -3,100 +3,159 @@ const express = require("express");
 const parser = require("../analyzer/parser");
 const buildFlow = require("../analyzer/flowBuilder");
 const buildExecution = require("../analyzer/executionBuilder");
+const {
+  CompilerServiceError,
+  normalizeLanguage,
+  validateSource,
+} = require("../compiler/clangCompiler");
 
 const router = express.Router();
 
 // ============================================================
 // POST /api/analyze
+// Clang must accept the translation unit before visualization.
 // ============================================================
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
+  const { language, code } = req.body ?? {};
+
+  if (typeof language !== "string" || !language.trim()) {
+    return res.status(400).json({
+      success: false,
+      stage: "request",
+      error: "Language is required.",
+      diagnostics: [],
+    });
+  }
+
+  if (typeof code !== "string" || !code.trim()) {
+    return res.status(400).json({
+      success: false,
+      stage: "request",
+      error: "Code is required.",
+      diagnostics: [],
+    });
+  }
+
+  const normalizedLanguage = normalizeLanguage(language);
+  if (!normalizedLanguage) {
+    return res.status(400).json({
+      success: false,
+      stage: "request",
+      error: "Only C and C++ are supported.",
+      diagnostics: [],
+    });
+  }
+
+  let compilerResult;
   try {
-    const { language, code } = req.body;
-
-    // --------------------------------------------------------
-    // VALIDATION
-    // --------------------------------------------------------
-
-    if (!language) {
-      return res.status(400).json({
+    compilerResult = await validateSource(code, normalizedLanguage, {
+      startedAt: Date.now(),
+    });
+  } catch (error) {
+    if (error instanceof CompilerServiceError) {
+      const statusCode = error.statusCode || 503;
+      return res.status(statusCode).json({
         success: false,
-        error: "Language is required.",
+        stage: "compiler",
+        error: error.message,
+        code: error.code,
+        compiler: {
+          name: "Clang",
+          status: "unavailable",
+        },
+        diagnostics: [],
+        nodes: null,
+        edges: null,
+        execution: null,
       });
     }
 
-    if (!code || !code.trim()) {
-      return res.status(400).json({
-        success: false,
-        error: "Code is required.",
-      });
-    }
+    console.error("CLANG VALIDATION ERROR:", error);
+    return res.status(500).json({
+      success: false,
+      stage: "compiler",
+      error: "Unexpected compiler validation failure.",
+      diagnostics: [],
+      nodes: null,
+      edges: null,
+      execution: null,
+    });
+  }
 
-    const normalizedLanguage =
-      language.toLowerCase() === "c++"
-        ? "cpp"
-        : language.toLowerCase();
-
-    if (!["c", "cpp"].includes(normalizedLanguage)) {
-      return res.status(400).json({
-        success: false,
-        error: "Only C and C++ are supported.",
-      });
-    }
-
-    // --------------------------------------------------------
-    // PARSE
-    // --------------------------------------------------------
-
-    const parsedProgram = parser(
-      code,
-      normalizedLanguage
+  if (!compilerResult.ok) {
+    const firstError = compilerResult.diagnostics.find(
+      (diagnostic) => diagnostic.severity === "error"
     );
 
-    // --------------------------------------------------------
-    // BUILD FLOWGRAPH
-    // --------------------------------------------------------
+    return res.status(422).json({
+      success: false,
+      stage: "compilation",
+      error: firstError?.message || "Clang rejected the source code.",
+      compiler: {
+        name: "Clang",
+        status: "failed",
+        standard: compilerResult.standard,
+      },
+      diagnostics: compilerResult.diagnostics,
+      source: {
+        lines: code.split(/\r?\n/).length,
+      },
+      nodes: null,
+      edges: null,
+      execution: null,
+    });
+  }
 
+  try {
+    // NOTE: Until the AST/CFG adapter lands, these are the existing
+    // structural visualization and simulator stages. Clang has already
+    // validated the translation unit, but these stages are still a subset.
+    const parsedProgram = parser(code, normalizedLanguage);
     const flow = buildFlow(parsedProgram);
-
-    // --------------------------------------------------------
-    // BUILD EXECUTION
-    // --------------------------------------------------------
-
-    const execution = buildExecution(
-      parsedProgram
-    );
-
-    // --------------------------------------------------------
-    // RESPONSE
-    // --------------------------------------------------------
+    const execution = buildExecution(parsedProgram);
 
     return res.json({
       success: true,
-
       language: normalizedLanguage,
-
+      compiler: {
+        name: "Clang",
+        status: "passed",
+        standard: compilerResult.standard,
+        diagnostics: compilerResult.diagnostics,
+        durationMs: compilerResult.durationMs,
+      },
+      pipeline: {
+        validation: "clang",
+        visualization: "legacy-structural-parser",
+        execution: "legacy-simulator",
+        astBacked: false,
+        nativeExecution: false,
+      },
       source: {
         code,
-        lines: code.split("\n").length,
+        lines: code.split(/\r?\n/).length,
       },
-
       nodes: flow.nodes,
       edges: flow.edges,
-
       execution,
     });
   } catch (error) {
-    console.error(
-      "ANALYZE ERROR:",
-      error
-    );
-
-    return res.status(500).json({
+    console.error("VISUALIZATION ERROR:", error);
+    return res.status(422).json({
       success: false,
-      error:
-        error.message ||
-        "Failed to analyze code.",
+      stage: "visualization",
+      error: "The source passed Clang validation but could not be converted by the current visualizer.",
+      compiler: {
+        name: "Clang",
+        status: "passed",
+        standard: compilerResult.standard,
+        diagnostics: compilerResult.diagnostics,
+      },
+      diagnostics: [],
+      nodes: null,
+      edges: null,
+      execution: null,
     });
   }
 });
