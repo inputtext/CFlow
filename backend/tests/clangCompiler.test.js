@@ -81,3 +81,16 @@ test("rejects source larger than configured limit", async () => {
     else process.env.CFLOW_MAX_SOURCE_BYTES = original;
   }
 });
+
+test("prefers specific linker diagnostics over the generic link failure", () => {
+  const diagnostics = parseDiagnostics(
+    "/usr/bin/ld: a.cpp:(.text+0x10): undefined reference to `missing()`\n" +
+      "clang++: error: linker command failed with exit code 1",
+    "input.cpp"
+  );
+
+  assert.equal(diagnostics.length, 1);
+  assert.equal(diagnostics[0].severity, "error");
+  assert.match(diagnostics[0].message, /undefined reference to/);
+  assert.equal(diagnostics[0].line, null);
+});

@@ -49,6 +49,7 @@ function parseDiagnostics(stderr, sourceFileName = null) {
   const diagnostics = [];
   const locationPattern = /^(.*):(\d+):(\d+):\s*(fatal error|error|warning|note):\s*(.*)$/;
   const driverPattern = /^(?:clang(?:\+\+)?|[^:]+):\s*(fatal error|error|warning|note):\s*(.*)$/;
+  const linkerPattern = /undefined reference to|undefined symbol|multiple definition of|duplicate symbol|cannot find -l|cannot open output file|file format not recognized/i;
 
   for (const rawLine of String(stderr ?? "").split(/\r?\n/)) {
     const line = rawLine.trim();
@@ -66,6 +67,17 @@ function parseDiagnostics(stderr, sourceFileName = null) {
       continue;
     }
 
+    if (linkerPattern.test(line)) {
+      diagnostics.push({
+        severity: "error",
+        message: line,
+        file: sourceFileName,
+        line: null,
+        column: null,
+      });
+      continue;
+    }
+
     const driver = line.match(driverPattern);
     if (driver) {
       diagnostics.push({
@@ -78,7 +90,12 @@ function parseDiagnostics(stderr, sourceFileName = null) {
     }
   }
 
-  return diagnostics;
+  const hasSpecificLinkerError = diagnostics.some(
+    (diagnostic) => diagnostic.severity === "error" && linkerPattern.test(diagnostic.message)
+  );
+  return hasSpecificLinkerError
+    ? diagnostics.filter((diagnostic) => !/linker command failed/i.test(diagnostic.message))
+    : diagnostics;
 }
 
 function isUnsupportedStandard(stderr, standard) {
