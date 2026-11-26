@@ -1,6 +1,6 @@
 # C·FLOW compiler service
 
-The backend uses Clang as its C/C++ compiler frontend. The first integration milestone performs real preprocessing, parsing, and semantic analysis before the existing visualization pipeline is allowed to run.
+The backend invokes Clang to compile and link C/C++ source into a temporary executable before the existing visualization pipeline is allowed to run. The temporary artifact is deleted after validation; submitted programs are never executed by this compiler check.
 
 ## Requirements
 
@@ -8,7 +8,7 @@ The backend uses Clang as its C/C++ compiler frontend. The first integration mil
 - LLVM/Clang 18 or newer
 - A C++ standard library development package (required for common C++ headers such as <iostream>)
 
-Clang 18 is used in the supplied Dockerfile so the service can request C23 and C++23 modes. Clang's implementation of newer language standards evolves over time; passing validation means the installed compiler accepts the translation unit under the selected mode, not that every published language feature is fully implemented.
+Clang 18 is used in the supplied Dockerfile so the service can request C23 and C++23 modes. Clang's implementation of newer language standards evolves over time; passing validation means the installed compiler can compile and link the translation unit under the selected mode and configured toolchain, not that every published language feature is fully implemented.
 
 ## Local setup (Windows)
 
@@ -20,7 +20,7 @@ Clang 18 is used in the supplied Dockerfile so the service can request C23 and C
        clang --version
        clang++ --version
 
-4. Install backend dependencies and run the API:
+5. Install backend dependencies and run the API:
 
        cd backend
        npm ci
@@ -71,10 +71,10 @@ POST /api/analyze validates the source using Clang before calling the existing f
 | CFLOW_COMPILER_TIMEOUT_MS | 8000 | Compiler time limit |
 | CFLOW_MAX_SOURCE_BYTES | 131072 | Maximum source size |
 
-The compiler is invoked with an argument array and shell: false; pasted source is written to a private temporary directory and removed after validation. This step does not execute the submitted program.
+The compiler is invoked with an argument array and shell: false; pasted source and the temporary executable are kept in a private temporary directory and removed after validation. The executable is never launched.
 
 ## Important current limitation
 
-This is the compiler-validation milestone, not the completed C·FLOW compiler/runtime. After Clang accepts the source, the application still uses the existing structural parser, flow builder, and legacy execution simulator. Those components are not yet AST/CFG-backed and do not faithfully execute all valid C/C++ programs. The API labels those pipeline stages explicitly so the UI does not present them as native compiler execution.
+This is the native compile-and-link validation milestone, not the completed C·FLOW compiler/runtime. After Clang accepts the source, the application still uses the existing structural parser, flow builder, and legacy execution simulator. Those components are not yet AST/CFG-backed and do not faithfully execute all valid C/C++ programs. The API labels those pipeline stages explicitly so the UI does not present them as native compiler execution.
 
 The next milestone is to build a Clang AST/CFG adapter and replace the structural parser. Actual execution visualization must then use an isolated, resource-limited runtime rather than treating the current simulator as a complete C/C++ interpreter.

@@ -109,8 +109,8 @@ router.post("/", async (req, res) => {
 
   try {
     // NOTE: Until the AST/CFG adapter lands, these are the existing
-    // structural visualization and simulator stages. Clang has already
-    // validated the translation unit, but these stages are still a subset.
+    // structural visualization and simulator stages. Clang has compiled
+    // and linked the source, but these stages are still a subset.
     const parsedProgram = parser(code, normalizedLanguage);
     const flow = buildFlow(parsedProgram);
     const execution = buildExecution(parsedProgram);
@@ -121,12 +121,13 @@ router.post("/", async (req, res) => {
       compiler: {
         name: "Clang",
         status: "passed",
+        mode: "compile-and-link",
         standard: compilerResult.standard,
         diagnostics: compilerResult.diagnostics,
         durationMs: compilerResult.durationMs,
       },
       pipeline: {
-        validation: "clang",
+        validation: "clang-compile-and-link",
         visualization: "legacy-structural-parser",
         execution: "legacy-simulator",
         astBacked: false,

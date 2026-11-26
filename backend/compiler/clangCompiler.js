@@ -216,6 +216,7 @@ async function validateSource(source, language, options = {}) {
   const tempDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "cflow-clang-"));
   const sourceFileName = "input" + config.extension;
   const sourcePath = path.join(tempDirectory, sourceFileName);
+  const outputPath = path.join(tempDirectory, process.platform === "win32" ? "cflow-check.exe" : "cflow-check");
 
   try {
     await fs.writeFile(sourcePath, source, {
@@ -230,7 +231,6 @@ async function validateSource(source, language, options = {}) {
     for (const standard of config.fallbackStandards) {
       selectedStandard = standard;
       const args = [
-        "-fsyntax-only",
         "-fno-color-diagnostics",
         "-fno-caret-diagnostics",
         "-ferror-limit=20",
@@ -240,6 +240,8 @@ async function validateSource(source, language, options = {}) {
         "-x",
         config.frontend,
         sourcePath,
+        "-o",
+        outputPath,
       ];
 
       let result;
