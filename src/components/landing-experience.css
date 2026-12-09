@@ -24,3 +24,42 @@
 /* Lavender scalloped divider, independent of the hero surface. */
 .cflow-landing .landing-wave{height:32px;background:radial-gradient(64px 30px at 50% 0,#c9b8f2 98%,transparent 101%) 0 0/128px 34px repeat-x;background-color:#faf9f5}
 @media(max-width:680px){.cflow-landing .landing-wave{height:25px;background-size:80px 27px;background-image:radial-gradient(40px 23px at 50% 0,#c9b8f2 98%,transparent 101%)}}
+
+/* Cohesive pastel art direction — full hero and matching scalloped silhouette. */
+#root .cflow-landing{--cream:#d8c5fa;--ink:#29233a;--blue:#bfd3ff;--lime:#bcebcb;--peach:#ffc5ae;--yellow:#ffea9f;--green:#bcebcb;background:#f9f4ff!important;color:#29233a!important}
+#root .cflow-landing .landing-hero{background:#d8c5fa!important;color:#29233a!important;border-radius:30px 30px 0 0}
+#root .cflow-landing .landing-wave{background:radial-gradient(64px 30px at 50% 0,#d8c5fa 98%,transparent 101%) 0 0/128px 34px repeat-x;background-color:#f9f4ff}
+#root .cflow-landing .landing-nav{background:#f5edff;border:1px solid #ffffff80}
+#root .cflow-landing .landing-highlight:before{background:#ffc5ae}
+#root .cflow-landing .landing-card-code{background:#bfd3ff;color:#29233a}
+#root .cflow-landing .landing-card-code code{color:#29233a}
+#root .cflow-landing .landing-card-code code em{color:#355c49}
+#root .cflow-landing .landing-card-code .landing-card-label,#root .cflow-landing .landing-card-footer{color:#514b68}
+#root .cflow-landing .landing-card-decision{background:#e4f5df}
+#root .cflow-landing .landing-diamond{background:#bcebcb;border-color:#466452}
+#root .cflow-landing .landing-card-memory{background:#ffddcb}
+#root .cflow-landing .landing-memory-up{color:#82523e}
+#root .cflow-landing .cursor-lime b{background:#bcebcb;color:#254b37}
+#root .cflow-landing .cursor-blue b{background:#bfd3ff;color:#35476e}
+#root .cflow-landing .cursor-peach b{background:#ffc5ae;color:#6e382b}
+#root .cflow-landing .cursor-lime span,#root .cflow-landing .landing-arrow{color:#507e61}
+#root .cflow-landing .cursor-blue span{color:#647db8}
+#root .cflow-landing .cursor-peach span{color:#b56b53}
+#root .cflow-landing .landing-primary-button,#root .cflow-landing .landing-nav-cta,#root .cflow-landing .landing-flow-foot button{background:#29233a;color:#fff}
+#root .cflow-landing .step-blue{background:#bfd3ff}
+#root .cflow-landing .step-lime{background:#bcebcb}
+#root .cflow-landing .step-peach{background:#ffc5ae}
+#root .cflow-landing .landing-interactive-demo{background:#d8c5fa}
+#root .cflow-landing .landing-feature-yellow{background:#ffea9f}
+#root .cflow-landing .landing-feature-green{background:#bcebcb}
+#root .cflow-landing .landing-stat-blue{background:#bfd3ff;color:#29233a}
+#root .cflow-landing .landing-stat-orange{background:#ffc5ae;color:#29233a}
+#root .cflow-landing .landing-stat-yellow{background:#ffea9f;color:#29233a}
+#root .cflow-landing .landing-cta-section{background:#d8c5fa}
+#root .cflow-landing .landing-language-choice button.selected{background:#bcebcb}
+#root .cflow-landing .landing-hero-description,#root .cflow-landing .landing-intro-heading p,#root .cflow-landing .landing-showcase-heading p,#root .cflow-landing .landing-stats-header p,#root .cflow-landing .landing-cta-content p{color:#51485f}
+#root .cflow-landing .landing-section-kicker,#root .cflow-landing .landing-section-top,#root .cflow-landing .landing-tech-pills{color:#5b5269}
+#root .cflow-landing .landing-stats-header h2 span{color:#65538e}
+#root .cflow-landing .landing-flow-node.is-current{background:#bcebcb;border-color:#83b697;box-shadow:0 3px 0 #83b697}
+#root .cflow-landing .landing-theme-slot .cflow-reading-button,#root .cflow-landing .landing-theme-slot .cflow-theme-palette-button{background:#f5edff!important;border-color:#c9b9e1!important}
+@media(max-width:680px){#root .cflow-landing .landing-hero{border-radius:20px 20px 0 0}#root .cflow-landing .landing-wave{background-size:80px 27px;background-image:radial-gradient(40px 23px at 50% 0,#d8c5fa 98%,transparent 101%)}}
