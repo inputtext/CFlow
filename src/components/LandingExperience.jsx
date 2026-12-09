@@ -67,7 +67,7 @@ export default function LandingExperience({ onLaunch, language, onSelectLanguage
         <div className={`landing-nav-links ${menuOpen ? 'is-open' : ''}`}>
           <a href="#how-it-works" onClick={()=>setMenuOpen(false)}>How it works</a><a href="#features" onClick={()=>setMenuOpen(false)}>Features</a><a href="#explore" onClick={()=>setMenuOpen(false)}>Explore</a>
         </div>
-        <div className="landing-nav-actions"><span className="landing-nav-state"><i/> Interactive debugger</span><button type="button" className="landing-nav-cta" onClick={()=>launch()}>Open studio <span>↗</span></button></div>
+        <div className="landing-nav-actions"><div data-theme-controls className="landing-theme-slot"/><span className="landing-nav-state"><i/> Interactive debugger</span><button type="button" className="landing-nav-cta" onClick={()=>launch()}>Open studio <span>↗</span></button></div>
         <button type="button" className="landing-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?'✕':'☰'}</button>
       </nav>
       <div className="landing-hero-content">
