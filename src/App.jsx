@@ -759,6 +759,7 @@ function App() {
           </span>
         </div>
 
+        <div data-theme-controls className="workspace-theme-slot"/>
         <div
           className="
             flex
