@@ -80,3 +80,30 @@
 @keyframes cflow-theme-out{from{opacity:1}to{opacity:0}}
 @keyframes cflow-theme-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
+
+/* Semantic theme tokens: all landing surfaces share one selected palette. */
+#root.cflow-theme-stone .cflow-landing{--landing-page-tone:#faf5ee;--tone-light:#f3e8dc;--landing-hero-tone:#e8d9c8;--tone-mid:#dcc8b4;--tone-strong:#c7ad94;--tone-ink:#514236}
+#root.cflow-theme-moss .cflow-landing{--landing-page-tone:#f2fbf5;--tone-light:#ddf3e4;--landing-hero-tone:#bcebcb;--tone-mid:#a8dcbc;--tone-strong:#96cbaa;--tone-ink:#294d39}
+#root.cflow-theme-mist .cflow-landing{--landing-page-tone:#f3f7ff;--tone-light:#dfe9ff;--landing-hero-tone:#bfd3ff;--tone-mid:#afc5f3;--tone-strong:#a1b9ea;--tone-ink:#344a76}
+#root.cflow-theme-clay .cflow-landing{--landing-page-tone:#fff6ee;--tone-light:#ffe5d5;--landing-hero-tone:#ffd2b7;--tone-mid:#f5c3a8;--tone-strong:#eab69b;--tone-ink:#704c39}
+#root.cflow-theme-dusk .cflow-landing{--landing-page-tone:#f9f4ff;--tone-light:#e9dfff;--landing-hero-tone:#d8c5fa;--tone-mid:#cbb7f2;--tone-strong:#bca6e8;--tone-ink:#493767}
+#root.cflow-theme-sakura .cflow-landing{--landing-page-tone:#fff3f8;--tone-light:#fce0ec;--landing-hero-tone:#f8c4d8;--tone-mid:#efb5cd;--tone-strong:#e5a6c0;--tone-ink:#713b54}
+#root.cflow-theme-ink .cflow-landing{--landing-page-tone:#f3f3fc;--tone-light:#e0e1f4;--landing-hero-tone:#c9cce8;--tone-mid:#babee0;--tone-strong:#acb0d5;--tone-ink:#3e405e}
+
+#root .cflow-landing{--tone-light:#e9dfff;--tone-mid:#cbb7f2;--tone-strong:#bca6e8;--tone-ink:#493767;--ink:var(--tone-ink);color:var(--tone-ink)!important}
+#root .cflow-landing .landing-hero{color:var(--tone-ink)!important}
+#root .cflow-landing :is(.landing-nav,.landing-card-decision,.landing-flow-board,.landing-step-illustration code,.landing-var-mini,.landing-language-choice button,.landing-button-arrow,.cflow-theme-picker){background:var(--landing-page-tone,#f9f4ff)!important;color:var(--tone-ink)!important;border-color:var(--tone-strong)!important}
+#root .cflow-landing :is(.landing-card-code,.step-blue,.landing-stat-blue,.landing-feature-green,.landing-flow-node.is-past){background:var(--tone-light)!important;color:var(--tone-ink)!important}
+#root .cflow-landing :is(.landing-card-memory,.step-lime,.landing-stat-orange,.landing-interactive-demo,.landing-flow-node.is-current,.landing-language-choice button.selected){background:var(--landing-hero-tone,#d8c5fa)!important;color:var(--tone-ink)!important}
+#root .cflow-landing :is(.step-peach,.landing-feature-yellow,.landing-stat-yellow,.landing-diamond){background:var(--tone-mid)!important;color:var(--tone-ink)!important}
+#root .cflow-landing .landing-highlight:before{background:var(--tone-strong)!important}
+#root .cflow-landing :is(.landing-primary-button,.landing-nav-cta,.landing-flow-foot button,.landing-brand-icon){background:var(--tone-ink)!important;color:var(--landing-page-tone,#f9f4ff)!important}
+#root .cflow-landing :is(.landing-card-code code,.landing-card-code code em,.landing-card-code .landing-card-label,.landing-card-footer,.landing-memory-up,.landing-yes,.landing-hero-description,.landing-intro-heading p,.landing-showcase-heading p,.landing-stats-header p,.landing-cta-content p,.landing-section-kicker,.landing-section-top,.landing-tech-pills,.landing-footer,.landing-footer .landing-brand,.landing-stats-header h2 span,.landing-feature-main p,.landing-step-card p,.landing-card-label,.landing-flow-top,.landing-flow-foot,.landing-scroll-cue,.landing-language-choice button span){color:var(--tone-ink)!important}
+#root .cflow-landing :is(.landing-cursor b,.landing-theme-slot .cflow-reading-button,.landing-theme-slot .cflow-theme-palette-button){background:var(--tone-light)!important;color:var(--tone-ink)!important;border-color:var(--tone-strong)!important}
+#root .cflow-landing :is(.landing-cursor span,.landing-arrow,.landing-step-arrow,.landing-floating-arrow,.landing-eyebrow-star,.landing-tiny-star,.landing-card-doodle,.landing-var-mini b,.landing-cta-orbit span,.landing-flow-connector,.landing-brand-icon span){color:var(--tone-ink)!important}
+#root .cflow-landing :is(.landing-tech-pills i,.landing-live-dot){background:var(--tone-strong)!important}
+#root .cflow-landing .landing-flow-node{background:var(--landing-page-tone,#f9f4ff);border-color:var(--tone-strong);color:var(--tone-ink)}
+#root .cflow-landing .landing-flow-node.is-current{box-shadow:0 3px 0 var(--tone-strong)}
+#root .cflow-landing .landing-flow-board{box-shadow:0 8px 0 var(--tone-strong),0 12px 22px #0001}
+#root .cflow-landing .landing-cta-orbit,#root .cflow-landing .landing-cta-orbit:after{border-color:var(--tone-strong)}
+#root .cflow-landing .landing-theme-slot .cflow-reading-button.is-active{background:var(--tone-strong)!important}
