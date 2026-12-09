@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
@@ -118,9 +119,17 @@ export default function ThemeToggle() {
       .to(mark, { opacity: 0, y: -8, duration: 0.25, ease: "power2.in" });
   };
 
+  const [mount, setMount] = useState(null);
+  useEffect(() => {
+    const sync = () => setMount(document.querySelector("[data-theme-controls]"));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.getElementById("root"), { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
   const current = themeMeta(theme);
-  return (
-    <>
+  const controls = (
+    <div className="cflow-inline-controls">
       <div className="cflow-reading-control">
         <button
           type="button"
@@ -156,6 +165,7 @@ export default function ThemeToggle() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
+  return mount ? createPortal(controls, mount) : controls;
 }
