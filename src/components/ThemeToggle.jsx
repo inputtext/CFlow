@@ -82,7 +82,6 @@ export default function ThemeToggle() {
 
   const animateThemeChange = (nextTheme) => {
     if (transition || nextTheme === theme) return;
-    const nextMeta = themeMeta(nextTheme);
     setPickerOpen(false);
     setTransition(true);
     try { window.localStorage.setItem(STORAGE_KEY, nextTheme); } catch {}
@@ -91,32 +90,20 @@ export default function ThemeToggle() {
       applyTheme(nextTheme); setTheme(nextTheme); setTransition(false); return;
     }
 
-    const wipe = document.createElement("div");
-    wipe.className = "cflow-theme-wipe";
-    wipe.style.setProperty("--wipe-color", nextMeta.id === "ink" ? "#202326" : nextMeta.color);
-    wipe.style.setProperty("--wipe-ink", "#000000");
-    wipe.innerHTML = `<div class="cflow-theme-wipe__shadow"></div><div class="cflow-theme-wipe__paper"></div><div class="cflow-theme-wipe__grain"></div><div class="cflow-theme-wipe__mark">C·FLOW&nbsp;&nbsp;/&nbsp;&nbsp;${nextMeta.name.toUpperCase()}</div>`;
-    document.body.appendChild(wipe);
-
-    const paper = wipe.querySelector(".cflow-theme-wipe__paper");
-    const shadow = wipe.querySelector(".cflow-theme-wipe__shadow");
-    const grain = wipe.querySelector(".cflow-theme-wipe__grain");
-    const mark = wipe.querySelector(".cflow-theme-wipe__mark");
+    const commit = () => { applyTheme(nextTheme); setTheme(nextTheme); };
+    if (typeof document.startViewTransition === "function") {
+      const view = document.startViewTransition(commit);
+      view.finished.catch(() => {}).finally(() => setTransition(false));
+      return;
+    }
+    const root = document.getElementById("root");
+    if (!root) { commit(); setTransition(false); return; }
     timelineRef.current?.kill();
     timelineRef.current = gsap.timeline({
-      onComplete: () => {
-        applyTheme(nextTheme); setTheme(nextTheme);
-        gsap.to([paper, shadow], { clipPath: "polygon(120% -5%,120% 105%,100% 105%,100% -5%)", duration: 1, ease: "power3.inOut", onComplete: () => { wipe.remove(); setTransition(false); } });
-      },
-    });
-    gsap.set([paper, shadow], { clipPath: "polygon(-18% -5%,0 -5%,-12% 105%,-30% 105%)", rotation: -0.2, transformOrigin: "50% 50%" });
-    gsap.set(mark, { opacity: 0, y: 16 });
-    gsap.set(grain, { opacity: 0 });
-    timelineRef.current.to([paper, shadow], { clipPath: "polygon(-18% -5%,100% -5%,112% 105%,-30% 105%)", duration: 1.15, ease: "power3.inOut" })
-      .to(grain, { opacity: 0.08, duration: 0.35 }, "-=0.55")
-      .to(mark, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, "-=0.35")
-      .to({}, { duration: 0.25 })
-      .to(mark, { opacity: 0, y: -8, duration: 0.25, ease: "power2.in" });
+      onComplete: () => { gsap.set(root, { clearProps: "opacity" }); setTransition(false); },
+    }).to(root, { opacity: 0.55, duration: 0.18, ease: "power2.inOut" })
+      .call(commit)
+      .to(root, { opacity: 1, duration: 0.42, ease: "power2.out" });
   };
 
   const [mount, setMount] = useState(null);
