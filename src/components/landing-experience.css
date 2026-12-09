@@ -63,3 +63,20 @@
 #root .cflow-landing .landing-flow-node.is-current{background:#bcebcb;border-color:#83b697;box-shadow:0 3px 0 #83b697}
 #root .cflow-landing .landing-theme-slot .cflow-reading-button,#root .cflow-landing .landing-theme-slot .cflow-theme-palette-button{background:#f5edff!important;border-color:#c9b9e1!important}
 @media(max-width:680px){#root .cflow-landing .landing-hero{border-radius:20px 20px 0 0}#root .cflow-landing .landing-wave{background-size:80px 27px;background-image:radial-gradient(40px 23px at 50% 0,#d8c5fa 98%,transparent 101%)}}
+
+/* Pastel variants follow the selected theme, with lavender as the default. */
+#root.cflow-theme-moss .cflow-landing{--landing-hero-tone:#bcebcf;--landing-page-tone:#f2fbf5}
+#root.cflow-theme-mist .cflow-landing{--landing-hero-tone:#bfd3ff;--landing-page-tone:#f3f7ff}
+#root.cflow-theme-clay .cflow-landing{--landing-hero-tone:#ffd2b7;--landing-page-tone:#fff6ee}
+#root.cflow-theme-dusk .cflow-landing{--landing-hero-tone:#cbbbf5;--landing-page-tone:#f7f2ff}
+#root.cflow-theme-sakura .cflow-landing{--landing-hero-tone:#f8c4d8;--landing-page-tone:#fff3f8}
+#root.cflow-theme-ink .cflow-landing{--landing-hero-tone:#c9cce8;--landing-page-tone:#f3f3fc}
+#root .cflow-landing{background:var(--landing-page-tone,#f9f4ff)!important}
+#root .cflow-landing .landing-hero,#root .cflow-landing .landing-cta-section{background:var(--landing-hero-tone,#d8c5fa)!important}
+#root .cflow-landing .landing-wave{background-color:var(--landing-page-tone,#f9f4ff);background-image:radial-gradient(64px 30px at 50% 0,var(--landing-hero-tone,#d8c5fa) 98%,transparent 101%)}
+@media(max-width:680px){#root .cflow-landing .landing-wave{background-image:radial-gradient(40px 23px at 50% 0,var(--landing-hero-tone,#d8c5fa) 98%,transparent 101%)}}
+::view-transition-old(root){animation: cflow-theme-out 480ms ease both;mix-blend-mode:normal}
+::view-transition-new(root){animation: cflow-theme-in 480ms ease both;mix-blend-mode:normal}
+@keyframes cflow-theme-out{from{opacity:1}to{opacity:0}}
+@keyframes cflow-theme-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}}
