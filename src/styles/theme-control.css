@@ -139,3 +139,15 @@
     transform: none !important;
   }
 }
+
+/* Appearance controls belong to the header, not the viewport. */
+.cflow-inline-controls{display:inline-flex;align-items:center;gap:8px;position:relative;flex-shrink:0}
+.cflow-inline-controls .cflow-reading-control,.cflow-inline-controls .cflow-theme-control{position:static!important;inset:auto!important;transform:none!important;z-index:auto!important}
+.cflow-inline-controls .cflow-theme-picker{position:absolute!important;top:calc(100% + 12px)!important;right:0!important;left:auto!important;bottom:auto!important;z-index:1201!important}
+.landing-theme-slot,.workspace-theme-slot{display:flex;align-items:center;flex-shrink:0}
+.landing-theme-slot .cflow-reading-button,.landing-theme-slot .cflow-theme-palette-button{border:1px solid #d5d6cc!important;background:#fafaf5!important;color:#22251e!important;box-shadow:none!important;border-radius:999px!important;height:34px!important}
+.landing-theme-slot .cflow-reading-button{width:34px!important}
+.landing-theme-slot .cflow-theme-palette-button{width:66px!important;letter-spacing:.06em!important}
+.landing-theme-slot .cflow-reading-button.is-active{background:#ffe3a3!important}
+.landing-theme-slot .cflow-reading-button:hover,.landing-theme-slot .cflow-theme-palette-button:hover{box-shadow:none!important}
+@media(max-width:680px){.landing-nav{height:auto!important;min-height:55px;flex-wrap:wrap}.landing-nav-actions{gap:6px!important;flex-wrap:wrap}.landing-theme-slot .cflow-theme-palette-button{width:54px!important;font-size:9px!important}.landing-theme-slot .cflow-reading-button{width:30px!important}.landing-theme-slot .cflow-inline-controls{gap:4px}.landing-theme-slot .cflow-theme-picker{max-width:calc(100vw - 40px)}}
