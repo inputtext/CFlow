@@ -27,6 +27,15 @@ typedef struct {
     gboolean save;
 } FileDialogContext;
 
+static void
+free_window_state(gpointer user_data)
+{
+    CflowWindowState *state = user_data;
+    g_clear_object(&state->build_process);
+    g_free(state->current_file);
+    g_free(state);
+}
+
 static const gchar *STARTER_SOURCE =
     "#include <stdio.h>\n"
     "\n"
@@ -282,6 +291,7 @@ on_file_dialog_response(
     }
 
     g_object_unref(native_dialog);
+    g_object_unref(state->window);
     g_free(context);
 }
 
@@ -326,6 +336,7 @@ show_file_dialog(CflowWindowState *state, gboolean save)
     FileDialogContext *context = g_new0(FileDialogContext, 1);
     context->state = state;
     context->save = save;
+    g_object_ref(state->window);
 
     g_signal_connect(
         dialog,
@@ -529,7 +540,7 @@ on_build_clicked(GtkButton *button, gpointer user_data)
         standard,
         "-Wall",
         "-Wextra",
-        "-fdiagnostics-color=never",
+        "-fno-color-diagnostics",
         "-x",
         input_language,
         "-",
@@ -854,6 +865,12 @@ cflow_app_window_new(GtkApplication *application)
     CflowWindowState *state = g_new0(CflowWindowState, 1);
 
     state->window = gtk_application_window_new(application);
+    g_object_set_data_full(
+        G_OBJECT(state->window),
+        "cflow-window-state",
+        state,
+        free_window_state
+    );
     gtk_window_set_title(GTK_WINDOW(state->window), "C·FLOW Desktop");
     gtk_window_set_default_size(GTK_WINDOW(state->window), 1360, 860);
     gtk_widget_add_css_class(state->window, "cflow-window");
