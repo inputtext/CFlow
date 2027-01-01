@@ -17,9 +17,9 @@ const THEMES = [
 function readStoredTheme() {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return THEMES.some((item) => item.id === stored) ? stored : "stone";
+    return THEMES.some((item) => item.id === stored) ? stored : "ink";
   } catch {
-    return "stone";
+    return "ink";
   }
 }
 

@@ -21,14 +21,14 @@
 :root.cflow-theme-sakura { --bg:#fff0f4; --accent:#ac375f }
 :root.cflow-theme-ink {
   color-scheme: dark;
-  --bg:#11121a; --paper:#1c1e29; --ink:#f3f3fc; --muted:#b1b3ca;
+  --bg:#07080a; --paper:#111216; --ink:#f3f3fc; --muted:#b1b3ca;
   --accent:#b6a7ff; --button:#694add;
 }
 #root { min-height:100dvh; display:grid; grid-template-rows:68px 1fr }
-button, .brand, .bar, .transport, .file, .registers, .studio section > h2 {
+button:where(:not(.source *)), .brand, .bar, .transport, .file, .studio section > h2 {
   display:flex; align-items:center; gap:10px;
 }
-button {
+button:where(:not(.source *)) {
   justify-content:center; padding:0 14px; min-height:38px; border:1px solid var(--line);
   border-radius:10px; background:var(--paper); font-size:14px; font-weight:600;
   cursor:pointer; transition:background .18s, transform .18s, border-color .18s;
@@ -60,35 +60,22 @@ body.cflow-reading-mode::after { content:""; position:fixed; inset:0; z-index:11
 .cflow-usage-badges > div { border:0; box-shadow:none; border-radius:8px; background:var(--bg) }
 .cflow-usage-badges > div[class*="FFD6E7"] { color:#a12242; background:#ffe2ea }
 #root:has(.start) .cflow-usage-badges > div:last-child { display:none }
-.intro, .start { align-self:center; width:min(1120px,90%); margin:auto; padding:52px 0 }
-.intro { display:grid; grid-template-columns:1fr 1fr; gap:6%; align-items:center }
+.start { align-self:center; width:min(1120px,90%); margin:auto; padding:52px 0 }
 .eyebrow { color:var(--accent); font:600 12px var(--mono); text-transform:uppercase; letter-spacing:.09em }
 h1 { font-size:clamp(44px,5.9vw,83px); font-weight:720; letter-spacing:-.065em; line-height:1.04; margin:22px 0 }
 h1 em { color:var(--accent); font-style:normal }
-.intro > div p, .start p { color:var(--muted); max-width:420px; font-size:18px; line-height:1.65; margin-bottom:30px }
-.intro .primary, .start .primary { padding:0 22px; min-height:50px; font-size:16px; border-radius:13px }
-.demo {
-  background:#191b2d; color:#eff1ff; border-radius:24px; overflow:hidden;
-  box-shadow:0 30px 65px -22px #26205155, 0 0 0 9px var(--tint);
-}
-.file, .registers, .demo .transport, .demo p { padding:17px 25px; font-size:14px }
+.start p { color:var(--muted); max-width:420px; font-size:18px; line-height:1.65; margin-bottom:30px }
+.start .primary { padding:0 22px; min-height:50px; font-size:16px; border-radius:13px }
 .file { justify-content:space-between; color:#b6b9d1; border-bottom:1px solid #ffffff1c }
 .file strong { font:600 15px var(--mono); color:white }
-.demo code { display:block; padding:20px 0; font:16px/2 var(--mono) }
+.demo code { display:block; padding:12px 0; font:15px/26px var(--mono) }
 .demo code span { display:block; white-space:pre; border-left:3px solid transparent }
 .demo small { display:inline-block; text-align:right; width:34px; color:#949ab4; margin-right:24px }
 .demo [aria-current] { background:#38335f; border-color:#b8a6ff }
 .demo b { color:#beaaff }
 .demo em, .demo i { color:#89e8cf; font-style:normal }
 .demo i { color:#ffbf90 }
-.registers { color:#bec3d8; border-block:1px solid #ffffff1c }
-.registers span { font:15px var(--mono); padding:5px 12px; border-radius:8px; background:#2c3046 }
-.demo p { padding-bottom:0; color:#d3d6e6 }
 .transport span { font:13px var(--mono); color:var(--muted); white-space:nowrap }
-.demo .transport span { margin-right:auto; color:#bec3d8 }
-.demo button { background:#303349; color:white }
-.demo button:last-child { background:#c3b7ff; color:#17172a }
-.demo button:hover:enabled { background:white; color:#17172a }
 .start { max-width:660px }
 .start h1 { font-size:clamp(38px,5vw,58px) }
 .start p { max-width:100% }
@@ -110,7 +97,7 @@ h1 em { color:var(--accent); font-style:normal }
 /* Keep all panels mounted when switching mobile views so edits and zoom survive. */
 .studio { height:calc(100dvh - 68px); min-height:430px; display:flex; flex-direction:column; padding:14px; gap:12px; min-width:0 }
 .studio nav { display:none }
-.studio main { display:grid; grid-template-columns:1.1fr 1.2fr .72fr; gap:14px; flex:1; min-height:0 }
+.studio main { display:grid; grid-template-columns:var(--columns); flex:1; min-height:0 }
 .studio section, .studio footer {
   min-width:0; min-height:0; display:flex; flex-direction:column; background:var(--paper);
   border:1px solid var(--line); border-radius:18px; overflow:hidden;
@@ -118,14 +105,8 @@ h1 em { color:var(--accent); font-style:normal }
 .studio section > h2 { justify-content:space-between; font:12px var(--mono); color:var(--muted); padding:0 18px; min-height:52px; border-bottom:1px solid var(--line) }
 .studio section > h2 strong { font:650 15px system-ui; color:var(--ink) }
 .studio section > h2 strong::before { content:""; display:inline-block; width:9px; height:9px; margin-right:9px; border-radius:50%; background:var(--accent) }
-.graph h2 strong::before { background:#e79748 }
-.memory h2 strong::before { background:#23ac8c }
 [data-phase=code] .editor, [data-phase=memory] .memory, [data-phase=flow] .graph { border-color:color-mix(in srgb,var(--accent) 55%,var(--paper)) }
-.source { flex:1; min-height:0; display:flex; font:14px/28px var(--mono) }
-.source > div { overflow:hidden; padding:16px 0; width:44px; text-align:center; color:var(--muted); border-right:1px solid var(--line) }
-.current { background:var(--tint); color:var(--accent); box-shadow:inset 3px 0 var(--accent); font-weight:700 }
-textarea { padding:16px 12px; flex:1; min-width:0; resize:none; white-space:pre; tab-size:4; caret-color:var(--accent) }
-textarea:focus-visible { outline-offset:-2px }
+.source { flex:1; min-height:0; position:relative; overflow:hidden }
 .run { padding:12px; border-top:1px solid var(--line) }
 .run button { width:100%; min-height:43px }
 [role=alert] { padding:12px; font-size:14px; background:#ffeaef; color:#8a1839; border-radius:12px; border:none; box-shadow:none; max-height:25vh; overflow:auto }
@@ -154,21 +135,17 @@ aside[aria-label="Call stack"] { overflow:hidden; background:var(--paper); box-s
 aside[aria-label="Call stack"] > div { background:var(--paper); border-color:var(--line) }
 .studio footer { flex-shrink:0 }
 .studio .transport { padding:12px 18px }
-progress::-webkit-progress-bar { background:var(--line); border-radius:6px }
-progress::-webkit-progress-value { background:var(--accent); border-radius:6px }
-progress { appearance:none; flex:1; min-width:0; height:8px; accent-color:var(--accent); margin:0 10px }
 .studio footer p { text-align:center; background:var(--tint); padding:9px 14px; font:13px/1.55 var(--mono); max-height:14vh; overflow:auto; overflow-wrap:anywhere }
 * { scrollbar-width:thin; scrollbar-color:var(--line) transparent }
 @media(max-width:960px) {
   .studio nav { display:flex; gap:6px }
   .studio nav button { flex:1 }
-  .studio main { grid-template-columns:1fr; grid-template-rows:1fr }
+  .studio main { grid-template-columns:minmax(0,1fr); grid-template-rows:1fr }
   .studio section { grid-area:1/1 }
   [data-view]:not([data-view=Code]) .editor, [data-view]:not([data-view=Flow]) .graph, [data-view]:not([data-view=Memory]) .memory { visibility:hidden }
   .cflow-usage-badges { position:static; grid-row:2; justify-self:center; translate:none; font-size:10px }
   #root:has(.cflow-usage-badges) { grid-template-rows:68px 34px 1fr }
   .studio { height:calc(100dvh - 102px); padding:6px 10px 10px; gap:8px }
-  .intro { grid-template-columns:1fr; max-width:530px; gap:42px }
   h1 { font-size:clamp(44px,10vw,68px) }
 }
 @media(max-width:570px) {
@@ -177,19 +154,16 @@ progress { appearance:none; flex:1; min-width:0; height:8px; accent-color:var(--
   .brand img { width:28px }
   .bar button { padding:0 9px; font-size:13px }
   .cflow-theme-palette-label { display:none }
-  .intro, .start { padding:32px 0 }
-  .intro > div p, .start p { font-size:16px }
+  .start { padding:32px 0 }
+  .start p { font-size:16px }
   .demo code { font-size:14px }
   .demo small { margin-right:14px; width:24px }
-  .file, .registers, .demo .transport, .demo p { padding:12px; font-size:13px }
-  .demo button, .studio button { padding:0 9px; font-size:13px }
+  .demo button, .studio button:not(.source *) { padding:0 9px; font-size:13px }
   .transport { gap:5px }
   .studio .transport { padding:8px; flex-wrap:wrap }
   .studio .transport span { margin-left:auto }
-  progress { order:1; flex-basis:100%; margin:3px 0 0 }
   .studio section > h2 { min-height:44px }
   .stack-toggle { top:6px }
-  .source { font-size:16px }
   .choices { gap:8px }
   .choices strong { font-size:30px }
   .choices i { right:7px; top:7px }
@@ -197,3 +171,113 @@ progress { appearance:none; flex:1; min-width:0; height:8px; accent-color:var(--
 @media(prefers-reduced-motion:reduce) {
   *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important }
 }
+
+/* Signed-out preview */
+#root:has(.intro) {
+  background:#040406; color:white; --paper:#101014; --line:#ffffff21; --muted:#adaeba;
+  --accent:#baacff; --tint:#221d36; --ink:#fafaff; --button:#7255f6;
+}
+#root:has(.intro) .bar { background:transparent; border:0; width:min(1340px,100%); margin:auto; z-index:1 }
+.bar .join { background:#f5f5fa; color:#111116 }
+.bar .join:hover:enabled { background:#d6cdff }
+.intro { position:relative; isolation:isolate; overflow:hidden; padding:clamp(42px,7vh,92px) 0 64px }
+.intro::before {
+  content:""; position:absolute; inset:0; z-index:-2;
+  background:radial-gradient(ellipse 52% 29% at 50% 50%,#5623aa4a,transparent),
+    radial-gradient(ellipse 24% 18% at 0% 27%,#6437bf57,transparent),
+    radial-gradient(ellipse 24% 21% at 100% 33%,#1844d54a,transparent);
+}
+.waves { position:absolute; top:0; width:100%; height:505px; z-index:-1; mask-image:linear-gradient(90deg,black,transparent 39% 61%,black); animation:drift 9s ease-in-out infinite alternate }
+@keyframes drift { to { transform:translateY(22px) scaleY(1.12) } }
+.hero { text-align:center; padding:0 18px }
+.hero h1 { font-size:clamp(56px,7.35vw,110px); letter-spacing:-.07em; margin:18px 0; font-weight:620 }
+.hero h1 em { font-family:Georgia,"Times New Roman",serif; font-style:italic; font-weight:400; background:linear-gradient(125deg,#f8f0ff,#bea4ff 45%,#808eff); background-clip:text; color:transparent; padding-right:.08em }
+.hero p { max-width:545px; margin:auto; color:#b5b6c3; font-size:clamp(16px,1.4vw,19px); line-height:1.55; text-wrap:balance }
+.actions { display:flex; justify-content:center; align-items:center; gap:24px; margin:28px auto 48px; font-size:14px }
+.actions button { background:#efecff; color:#171325; padding:0 22px; min-height:48px; border-radius:14px; box-shadow:0 0 24px #8664ef42 }
+.actions button:hover:enabled { background:#c9baff; transform:translateY(-2px) }
+.actions a { color:#d2d0df }
+.actions a:hover { color:white; text-decoration:underline; text-underline-offset:4px }
+.demo {
+  width:min(1020px,91%); margin:auto; overflow:hidden; border-radius:20px; border:1px solid #ffffff30;
+  background:linear-gradient(120deg,#14141a,#0b0c10); font-size:14px;
+  box-shadow:0 0 0 7px #ffffff08,0 0 0 8px #ffffff10,0 -15px 90px -26px #7654f853;
+}
+.demo-panes { display:grid; grid-template-columns:1.18fr 1fr .82fr }
+.demo-panes > div + div { border-left:1px solid var(--line) }
+.file { height:46px; padding:0 20px; font:12px var(--mono) }
+.file strong { font:550 14px system-ui }
+.file strong::before { content:""; display:inline-block; width:8px; height:8px; margin-right:10px; border-radius:50%; background:#b094ff }
+.path-preview .file strong::before { background:#fac07b }
+.registers .file strong::before { background:#7de6ba }
+.path-preview ol { display:grid; justify-content:center; gap:20px; padding:14px; background:radial-gradient(#ffffff16 1px,transparent 1px) center / 15px 15px }
+.path-preview li { position:relative; font:13px/34px var(--mono); border-radius:9px; background:#1d1e25; border:1px solid #ffffff26; text-align:center; width:140px; transition:background .2s }
+.path-preview li + li::before { content:""; position:absolute; width:1px; height:20px; left:50%; bottom:100%; background:#87899b }
+.path-preview li[aria-current] { box-shadow:0 0 25px #7a4dff44; border-color:#bfa0ff }
+.registers > div:not(.file) { margin:14px; padding:13px; border-radius:12px; background:#ffffff05; border:1px solid var(--line); font:15px var(--mono) }
+.registers b { float:right; color:#8aeac1 }
+.registers small { width:auto; margin-right:8px }
+.demo .transport { padding:14px 20px; border-top:1px solid var(--line) }
+.demo .transport p { flex:1; color:#d9d9e4; margin:0 12px }
+.demo .transport button:last-child { background:#c3b7ff; color:#17172a }
+.demo .transport button:last-child:hover { background:white }
+
+/* Editor and playback */
+.source.loading { display:grid; place-items:center; color:var(--muted); font-size:14px }
+.trace-line { background:color-mix(in srgb,var(--accent) 19%,transparent) }
+.trace-edge { border-left:3px solid var(--accent) }
+.divider { cursor:col-resize; display:grid; place-items:center; touch-action:none; user-select:none }
+.divider::after { content:""; width:4px; height:40px; border-radius:4px; background:var(--line); transition:.15s }
+.divider:is(:hover,:focus-visible,:active)::after { background:var(--accent); height:80px }
+.studio .transport select { background:var(--paper); border:1px solid var(--line); padding:8px; font-size:14px; border-radius:10px; cursor:pointer }
+.scrub { min-width:0; position:relative; flex:1; display:flex; margin:0 8px }
+.scrub input { appearance:none; height:32px; width:100%; cursor:pointer; background:transparent; accent-color:var(--accent) }
+.scrub input::-webkit-slider-runnable-track { height:6px; border-radius:10px; background:linear-gradient(to right,var(--accent) var(--progress),var(--line) var(--progress)) }
+.scrub input::-webkit-slider-thumb { appearance:none; background:var(--accent); width:14px; height:14px; margin-top:-4px; border-radius:50%; box-shadow:0 0 0 3px var(--paper) }
+.scrub input::-moz-range-track { background:var(--line); height:6px }
+.scrub input::-moz-range-progress { background:var(--accent); height:6px }
+.scrub input:disabled { opacity:.45; cursor:default }
+.scrub output { position:absolute; transform:translateX(-50%); top:-12px; padding:2px 7px; color:var(--ink); background:var(--tint); white-space:nowrap; border-radius:6px; font:11px var(--mono); pointer-events:none }
+.studio .transport .primary { min-width:90px }
+@media(max-width:960px) {
+  .divider { display:none }
+  .demo-panes { grid-template-columns:1fr 1fr }
+  .registers { grid-column:1/-1; display:flex; align-items:center; border-top:1px solid var(--line) }
+  .registers .file { border:none }
+  .registers > div:not(.file) { flex:1; margin:8px; padding:10px }
+}
+@media(max-width:650px) {
+  .waves { opacity:.65; height:440px }
+  .intro { padding-top:28px }
+  .hero h1 { font-size:clamp(48px,12vw,70px); max-width:7em; margin:16px auto }
+  .actions { gap:14px; font-size:13px; margin:22px 0 36px }
+  .actions button { padding:0 12px; font-size:13px }
+  .demo-panes { display:block }
+  .path-preview { display:none }
+  .demo .transport { padding:10px; flex-wrap:wrap; gap:6px }
+  .demo .transport p { flex-basis:100%; order:-1; margin:0 0 6px; min-height:42px }
+  .demo .transport span { margin-right:auto }
+  .registers .file { padding:0 8px }
+  .registers > div:not(.file) { margin:5px; font-size:13px }
+  .registers small { display:none }
+  .scrub { order:1; flex-basis:100%; margin:2px 0 0 }
+  .studio .transport { flex-wrap:wrap; gap:5px }
+  .studio .transport select { padding:6px 2px; font-size:12px }
+  .studio .transport span { font-size:11px; margin-left:auto }
+  .studio .transport .primary { min-width:66px; gap:4px }
+  .studio .transport button { padding:0 7px; font-size:12px }
+}
+@media(prefers-reduced-motion:reduce) { .waves { animation:none } }
+
+:root.cflow-theme-ink .cflow-flow-node {
+  background:#20232d !important; color:#e7e8f4; border-color:#404452;
+}
+:root.cflow-theme-ink .cflow-flow-node--condition { background:#33291c !important; color:#ffda9e; border-color:#745536 }
+:root.cflow-theme-ink .cflow-flow-node--output { background:#15322d !important; color:#93edca; border-color:#386459 }
+:root.cflow-theme-ink .cflow-flow-node--exit { background:#382333 !important; color:#ffc1de; border-color:#764261 }
+:root.cflow-theme-ink .cflow-flow-node[data-active=true] { background:#302852 !important; color:white; outline-color:var(--accent) }
+:root.cflow-theme-ink .cflow-flow-shell svg rect { fill:#24252e; stroke:#55586a }
+:root.cflow-theme-ink .cflow-flow-shell svg text { fill:#eeeefa }
+:root.cflow-theme-ink .cflow-flow-shell path[stroke="#FFE3A3"] { stroke:#7357d0 }
+.studio .graph > h2 strong::before { background:#e79748 }
+.studio .memory > h2 strong::before { background:#23ac8c }

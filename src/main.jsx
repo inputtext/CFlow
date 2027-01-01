@@ -20,7 +20,7 @@ createRoot(document.getElementById('root')).render(
     <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
       <ClerkGate>
         <AnalysisUsageGuard>
-          <App />
+          {reportLines => <App reportLines={reportLines} />}
         </AnalysisUsageGuard>
       </ClerkGate>
     </ClerkProvider>

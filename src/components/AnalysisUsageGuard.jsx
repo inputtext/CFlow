@@ -36,7 +36,11 @@ function isAnalysisRequest(input) {
 }
 
 export default function AnalysisUsageGuard({ children }) {
-  const { isLoaded, isSignedIn, user } = useUser();
+  const session = useUser();
+  return <SessionUsage key={session.user?.id} {...session}>{children}</SessionUsage>;
+}
+
+function SessionUsage({ children, isLoaded, isSignedIn, user }) {
   const userId = isSignedIn ? user?.id : null;
 
   const [isAdmin, setIsAdmin] = useState(() => getAdminStatus(user));
@@ -69,11 +73,6 @@ export default function AnalysisUsageGuard({ children }) {
       cancelled = true;
     };
   }, [isLoaded, isSignedIn, user]);
-
-  useEffect(() => {
-    setUsed(readUsage(userId));
-    setGuardError(null);
-  }, [userId]);
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn || !userId) return undefined;
@@ -163,27 +162,6 @@ export default function AnalysisUsageGuard({ children }) {
     };
   }, [isLoaded, isSignedIn, userId, isAdmin]);
 
-  useEffect(() => {
-    const findEditor = () => document.querySelector('textarea[aria-label="C or C++ code editor"]');
-
-    const sync = () => {
-      const editor = findEditor();
-      if (!editor) return false;
-      setLineCount(editor.value ? editor.value.split(/\r?\n/).length : 0);
-      return true;
-    };
-
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(document.body, { childList: true, subtree: true });
-    document.addEventListener("input", sync, true);
-
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("input", sync, true);
-    };
-  }, []);
-
   const remaining = Math.max(0, FREE_ATTEMPTS - used);
   const lineStatus = lineCount > MAX_LINES ? "danger" : lineCount >= 950 ? "warning" : "normal";
   const badgeText = isAdmin ? "ADMIN · UNLIMITED" : isSignedIn ? `${remaining}/4 FREE` : "SIGN IN";
@@ -197,7 +175,7 @@ export default function AnalysisUsageGuard({ children }) {
 
   return (
     <>
-      {children}
+      {children(setLineCount)}
 
       {isLoaded && isSignedIn && (
         <div className="cflow-usage-badges pointer-events-none fixed top-4 left-1/2 z-[80] flex -translate-x-1/2 flex-row items-center justify-center gap-2 whitespace-nowrap font-mono text-[10px] font-black uppercase tracking-[0.12em]">

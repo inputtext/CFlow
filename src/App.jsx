@@ -1,10 +1,13 @@
 import CallStack from "./components/CallStack";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { executionSteps as fallbackExecutionSteps, initialState as fallbackInitialState } from "./core/mockEngine";
 import { animateVariableUpdate } from "./animations/animateVariableUpdate";
 import { animateConditionEvaluation } from "./animations/animateConditionEvaluation";
 import FlowGraph from "./components/FlowGraph";
-import { playLoopSound } from "./animations/executionSound";
+import PanelGrid from "./components/PanelGrid";
+import Timeline from "./components/Timeline";
+
+const SourceEditor = lazy(() => import("./components/SourceEditor"));
 /* ============================================================
    STARTER CODE
 ============================================================ */
@@ -61,7 +64,7 @@ function getFlowNode(flowStep) {
    APP
 ============================================================ */
 
-function App() {
+function App({ reportLines }) {
   /* ============================================================
      LANGUAGE / WORKSPACE
   ============================================================ */
@@ -85,8 +88,8 @@ function App() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState(null);
 
-  const textareaRef = useRef(null);
-  const lineNumberRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
 
   /* ============================================================
      EXECUTION
@@ -128,12 +131,18 @@ function App() {
      CODE LINES
   ============================================================ */
 
-  const codeLines = useMemo(() => {
-    return code.split("\n").map((text, index) => ({
-      number: index + 1,
-      text,
-    }));
-  }, [code]);
+  const lineCount = code ? code.split("\n").length : 0;
+  useEffect(() => { reportLines(lineCount); }, [lineCount, reportLines]);
+
+  const edit = useCallback((value) => {
+    setCode(value);
+    setPlaying(false);
+    setAnalysisResult(null);
+    setAnimationPhase("idle");
+    setUpdatedVariable(null);
+    setCurrentStep(0);
+    setAnalysisError(null);
+  }, []);
 
   /* ============================================================
      OPEN STARTER PROGRAM
@@ -199,7 +208,7 @@ function App() {
 
     let flowTimer;
     let memoryTimer;
-    let settleTimer;
+    const pace = playing ? speed : 1;
 
     const frame = requestAnimationFrame(() => {
       setAnimationPhase("code");
@@ -208,7 +217,7 @@ function App() {
 
     flowTimer = setTimeout(() => {
       setAnimationPhase("flow");
-    }, 300);
+    }, 300 / pace);
 
     const isMemoryUpdate =
       step.target &&
@@ -222,31 +231,23 @@ function App() {
       memoryTimer = setTimeout(() => {
         setAnimationPhase("memory");
         setUpdatedVariable(step.target);
-      }, 850);
+      }, 850 / pace);
     }
-
-    settleTimer = setTimeout(() => {
-      if (isMemoryUpdate) {
-        setAnimationPhase("memory");
-      } else {
-        setAnimationPhase("flow");
-      }
-    }, 1300);
 
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(flowTimer);
       clearTimeout(memoryTimer);
-      clearTimeout(settleTimer);
+
     };
-  }, [currentStep, step]);
+  }, [currentStep, step, speed, playing]);
 
   /* ============================================================
      EXISTING ANIMATION ENGINE
   ============================================================ */
 
   useEffect(() => {
-    if (!step) return;
+    if (!step || window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 960px)").matches) return;
 
     if (
       step.target &&
@@ -279,33 +280,13 @@ function App() {
   }, [currentStep, step]);
 
   /* ============================================================
-     CODE EDITOR SCROLL SYNC
-  ============================================================ */
-
-  useEffect(() => {
-    const editor = textareaRef.current;
-    if (!editor || !step?.line) return;
-    const top = (step.line - 1) * 28;
-    if (top < editor.scrollTop || top + 60 > editor.scrollTop + editor.clientHeight) {
-      editor.scrollTop = Math.max(0, top - editor.clientHeight / 3);
-    }
-  }, [step]);
-
-  const handleCodeScroll = () => {
-    if (!textareaRef.current) return;
-    if (!lineNumberRef.current) return;
-
-    lineNumberRef.current.scrollTop =
-      textareaRef.current.scrollTop;
-  };
-
-  /* ============================================================
      ANALYZE CODE
   ============================================================ */
 
   const analyzeCode = async () => {
     if (!code.trim() || !language || isAnalyzing) return;
 
+    setPlaying(false);
     setIsAnalyzing(true);
     setAnalysisError(null);
 
@@ -395,44 +376,6 @@ function App() {
   /* ============================================================
      EXECUTION CONTROLS
   ============================================================ */
-
-  const goForward = () => {
-    if (
-      currentStep >=
-      activeExecutionSteps.length - 1
-    ) {
-      return;
-    }
-
-    playLoopSound();
-
-    setCurrentStep((current) =>
-      Math.min(
-        current + 1,
-        activeExecutionSteps.length - 1
-      )
-    );
-  };
-
-  const goBack = () => {
-    setCurrentStep((current) =>
-      Math.max(current - 1, 0)
-    );
-  };
-
-  const reset = () => {
-    setCurrentStep(0);
-    setUpdatedVariable(null);
-    setAnimationPhase("idle");
-
-  };
-
-  const isAtEnd =
-    currentStep ===
-    activeExecutionSteps.length - 1;
-
-  const isAtStart =
-    currentStep === 0;
 
   /* ============================================================
      MEMORY CARD
@@ -613,26 +556,13 @@ function App() {
           <button key={panel} aria-pressed={view === panel} onClick={() => setView(panel)}>{panel}</button>
         ))}
       </nav>
-      <main data-view={view} data-phase={animationPhase}>
+      <PanelGrid view={view} phase={animationPhase}>
         <section className="editor">
-          <h2><strong>{language === "C" ? "main.c" : "main.cpp"}</strong>{codeLines.length} lines</h2>
-          <div className="source">
-            <div ref={lineNumberRef} aria-hidden="true">
-              {codeLines.map(({number}) => (
-                <div key={number} className={step?.line === number ? "current" : ""}>{number}</div>
-              ))}
-            </div>
-            <textarea ref={textareaRef} value={code} readOnly={isAnalyzing}
-              onChange={(event) => {
-                setCode(event.target.value);
-                setAnalysisResult(null);
-                setAnimationPhase("idle");
-                setUpdatedVariable(null);
-                setCurrentStep(0);
-                setAnalysisError(null);
-              }}
-              onScroll={handleCodeScroll} spellCheck={false} wrap="off" aria-label="C or C++ code editor" />
-          </div>
+          <h2><strong>{language === "C" ? "main.c" : "main.cpp"}</strong>{lineCount} lines</h2>
+          <Suspense fallback={<div className="source loading">Loading editor…</div>}>
+            <SourceEditor language={language} initialCode={STARTER_CODE[language]} line={step?.line}
+              readOnly={isAnalyzing} onEdit={edit} />
+          </Suspense>
           {analysisError && <p role="alert">{analysisError}</p>}
           <div className="run">
             <button className="primary" onClick={analyzeCode} disabled={!code.trim() || isAnalyzing}>
@@ -677,15 +607,10 @@ function App() {
             )}
           </div>
         </section>
-      </main>
+      </PanelGrid>
       <footer>
-        <div className="transport">
-          <button onClick={reset} aria-label="Reset execution" disabled={!count}>↺</button>
-          <button onClick={goBack} disabled={isAtStart} aria-label="Go to previous execution step">← Back</button>
-          <button className="primary" onClick={goForward} disabled={!count || isAtEnd} aria-label="Go to next execution step">Next →</button>
-          <progress aria-label="Execution progress" value={count ? currentStep + 1 : 0} max={count || 1} />
-          <span>{count ? (currentStep + 1) + " / " + count : "Ready"}</span>
-        </div>
+        <Timeline count={count} index={currentStep} seek={setCurrentStep} disabled={isAnalyzing}
+          playing={playing} setPlaying={setPlaying} speed={speed} setSpeed={setSpeed} />
         <p aria-live="polite">{step?.explanation || (count ? step.type : "Analyze your code to start stepping through it.")}</p>
       </footer>
       <style>

@@ -311,13 +311,18 @@ export default function FlowGraph({ nodes = null, edges = null, activeNode = nul
   const activeEdgeId = typeof activeEdge === "string" ? activeEdge : activeEdge?.id;
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const container = scrollRef.current;
-      if (!container) return;
-      container.scrollLeft = Math.max(0, (container.scrollWidth - container.clientWidth) / 2);
+    const container = scrollRef.current;
+    let width = 0;
+    const observer = new ResizeObserver(() => {
+      const next = container.clientWidth;
+      // Preserve the graph position under the middle of the pane while dragging.
+      container.scrollLeft = width ? container.scrollLeft + (width - next) / 2
+        : Math.max(0, (container.scrollWidth - next) / 2);
+      width = next;
     });
-    return () => cancelAnimationFrame(frame);
-  }, [graphNodes.length, graphHeight, isMaximized]);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!isMaximized) return undefined;
