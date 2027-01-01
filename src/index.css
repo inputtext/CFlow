@@ -1,224 +1,199 @@
 @import "tailwindcss";
 
 :root {
-  --color-bg: #FFF9F0;
-  --color-code: #DDF4FF;
-  --color-flow: #E8DFFF;
-  --color-memory: #DFF7E8;
-  --color-exec: #FFE3A3;
-  --color-special: #FFD6E7;
-  --color-ink: #171717;
-
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: var(--color-ink);
-  background: var(--color-bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  --bg: #f6f6fb;
+  --paper: #fff;
+  --ink: #1d1e32;
+  --muted: #64667c;
+  --accent: #6044df;
+  --button: var(--accent);
+  --line: color-mix(in srgb, var(--ink) 13%, var(--paper));
+  --tint: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font: 16px/1.5 Inter, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
 }
-
-* {
-  box-sizing: border-box;
+:root.cflow-theme-moss { --bg:#eff4ec; --accent:#306844 }
+:root.cflow-theme-mist { --bg:#edf5fa; --accent:#226596 }
+:root.cflow-theme-clay { --bg:#f8f1e9; --accent:#9d4924 }
+:root.cflow-theme-dusk { --bg:#f1ebfa; --accent:#7641a3 }
+:root.cflow-theme-sakura { --bg:#fff0f4; --accent:#ac375f }
+:root.cflow-theme-ink {
+  color-scheme: dark;
+  --bg:#11121a; --paper:#1c1e29; --ink:#f3f3fc; --muted:#b1b3ca;
+  --accent:#b6a7ff; --button:#694add;
 }
-
-html,
-body,
-#root {
-  width: 100%;
-  height: 100%;
-  margin: 0;
+#root { min-height:100dvh; display:grid; grid-template-rows:68px 1fr }
+button, .brand, .bar, .transport, .file, .registers, .studio section > h2 {
+  display:flex; align-items:center; gap:10px;
 }
-
-body {
-  background: var(--color-bg);
-  color: var(--color-ink);
-  overflow: hidden;
-}
-
-button,
-input,
-textarea {
-  font: inherit;
-}
-
 button {
-  cursor: pointer;
+  justify-content:center; padding:0 14px; min-height:38px; border:1px solid var(--line);
+  border-radius:10px; background:var(--paper); font-size:14px; font-weight:600;
+  cursor:pointer; transition:background .18s, transform .18s, border-color .18s;
 }
-
-/* C·FLOW scrollbars */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+button:hover:enabled { background:var(--tint); border-color:var(--accent) }
+button:active:enabled { transform:scale(.97) }
+button:disabled { cursor:default; opacity:.5 }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+.primary { background:var(--button); color:white; border-color:transparent }
+.primary:hover:enabled { background:color-mix(in srgb,var(--button) 90%,black) }
+.bar { padding:0 clamp(14px,3vw,50px); border-bottom:1px solid var(--line); background:var(--paper) }
+.brand { margin-right:auto; font-weight:820; font-size:21px; letter-spacing:-1px }
+.brand img { width:34px }
+.cflow-reading-button { padding:0 9px }
+.cflow-reading-button svg { width:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round }
+.cflow-reading-button.is-active { background:#ffe3a3; color:#322915 }
+body.cflow-reading-mode::after { content:""; position:fixed; inset:0; z-index:1100; pointer-events:none; background:#ffbf691f; mix-blend-mode:multiply }
+.cflow-theme-palette-button::before { content:""; width:14px; height:14px; border-radius:50%; background:linear-gradient(120deg,var(--accent) 50%,#a6dbc2 50%) }
+.cflow-theme-picker {
+  position:fixed; top:60px; right:3vw; z-index:1201; background:var(--paper);
+  padding:18px; border-radius:18px; border:1px solid var(--line); box-shadow:0 15px 48px #10122b22;
 }
-
-::-webkit-scrollbar-track {
-  background: #FFF9F0;
-  border-left: 2px solid #171717;
+.cflow-theme-picker__title { font-weight:650; margin-bottom:12px }
+.cflow-theme-picker__grid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px }
+.cflow-theme-swatch { justify-content:start }
+.cflow-theme-swatch__dot { width:16px; height:16px; border-radius:50% }
+.cflow-theme-swatch.is-active, button[aria-pressed=true] { background:var(--tint); border-color:var(--accent); color:var(--accent) }
+.cflow-usage-badges { top:18px; font:12px var(--mono); letter-spacing:0; color:var(--muted); text-transform:none }
+.cflow-usage-badges > div { border:0; box-shadow:none; border-radius:8px; background:var(--bg) }
+.cflow-usage-badges > div[class*="FFD6E7"] { color:#a12242; background:#ffe2ea }
+#root:has(.start) .cflow-usage-badges > div:last-child { display:none }
+.intro, .start { align-self:center; width:min(1120px,90%); margin:auto; padding:52px 0 }
+.intro { display:grid; grid-template-columns:1fr 1fr; gap:6%; align-items:center }
+.eyebrow { color:var(--accent); font:600 12px var(--mono); text-transform:uppercase; letter-spacing:.09em }
+h1 { font-size:clamp(44px,5.9vw,83px); font-weight:720; letter-spacing:-.065em; line-height:1.04; margin:22px 0 }
+h1 em { color:var(--accent); font-style:normal }
+.intro > div p, .start p { color:var(--muted); max-width:420px; font-size:18px; line-height:1.65; margin-bottom:30px }
+.intro .primary, .start .primary { padding:0 22px; min-height:50px; font-size:16px; border-radius:13px }
+.demo {
+  background:#191b2d; color:#eff1ff; border-radius:24px; overflow:hidden;
+  box-shadow:0 30px 65px -22px #26205155, 0 0 0 9px var(--tint);
 }
+.file, .registers, .demo .transport, .demo p { padding:17px 25px; font-size:14px }
+.file { justify-content:space-between; color:#b6b9d1; border-bottom:1px solid #ffffff1c }
+.file strong { font:600 15px var(--mono); color:white }
+.demo code { display:block; padding:20px 0; font:16px/2 var(--mono) }
+.demo code span { display:block; white-space:pre; border-left:3px solid transparent }
+.demo small { display:inline-block; text-align:right; width:34px; color:#949ab4; margin-right:24px }
+.demo [aria-current] { background:#38335f; border-color:#b8a6ff }
+.demo b { color:#beaaff }
+.demo em, .demo i { color:#89e8cf; font-style:normal }
+.demo i { color:#ffbf90 }
+.registers { color:#bec3d8; border-block:1px solid #ffffff1c }
+.registers span { font:15px var(--mono); padding:5px 12px; border-radius:8px; background:#2c3046 }
+.demo p { padding-bottom:0; color:#d3d6e6 }
+.transport span { font:13px var(--mono); color:var(--muted); white-space:nowrap }
+.demo .transport span { margin-right:auto; color:#bec3d8 }
+.demo button { background:#303349; color:white }
+.demo button:last-child { background:#c3b7ff; color:#17172a }
+.demo button:hover:enabled { background:white; color:#17172a }
+.start { max-width:660px }
+.start h1 { font-size:clamp(38px,5vw,58px) }
+.start p { max-width:100% }
+.choices { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px }
+.choices button { position:relative; flex-direction:column; align-items:start; border-radius:20px; padding:clamp(18px,3vw,32px) }
+.choices button:hover { transform:translateY(-3px) }
+.choices strong { font-size:40px; letter-spacing:-.05em }
+.choices span { font:14px var(--mono); color:var(--muted) }
+.choices i { position:absolute; right:14px; top:14px; border:1px solid var(--line); border-radius:50%; width:22px; font-style:normal }
+.choices [aria-pressed=true] i { background:var(--button); color:white }
+.start .primary { margin-left:auto }
+.cflow-theme-wipe{position:fixed;inset:0;z-index:2000;pointer-events:none;overflow:hidden}
+.cflow-theme-wipe__paper,.cflow-theme-wipe__shadow{position:absolute;inset:-12%;clip-path:polygon(-20% 0,-5% 0,-20% 100%,-35% 100%);will-change:clip-path,transform}
+.cflow-theme-wipe__paper{background:var(--wipe-color,#FFF9F0)}
+.cflow-theme-wipe__shadow{background:rgba(23,23,23,.14);transform:translate(-14px,14px);filter:blur(1px)}
+.cflow-theme-wipe__grain{position:absolute;inset:0;opacity:.08;background-image:repeating-linear-gradient(0deg,rgba(23,23,23,.5) 0,rgba(23,23,23,.5) 1px,transparent 1px,transparent 4px);mix-blend-mode:multiply}
+.cflow-theme-wipe__mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.24em;color:var(--wipe-ink,#171717);white-space:nowrap;opacity:0}
 
-::-webkit-scrollbar-thumb {
-  background: #171717;
-  border: 2px solid #FFF9F0;
+/* Keep all panels mounted when switching mobile views so edits and zoom survive. */
+.studio { height:calc(100dvh - 68px); min-height:430px; display:flex; flex-direction:column; padding:14px; gap:12px; min-width:0 }
+.studio nav { display:none }
+.studio main { display:grid; grid-template-columns:1.1fr 1.2fr .72fr; gap:14px; flex:1; min-height:0 }
+.studio section, .studio footer {
+  min-width:0; min-height:0; display:flex; flex-direction:column; background:var(--paper);
+  border:1px solid var(--line); border-radius:18px; overflow:hidden;
 }
-
-::-webkit-scrollbar-thumb:hover {
-  background: #333333;
+.studio section > h2 { justify-content:space-between; font:12px var(--mono); color:var(--muted); padding:0 18px; min-height:52px; border-bottom:1px solid var(--line) }
+.studio section > h2 strong { font:650 15px system-ui; color:var(--ink) }
+.studio section > h2 strong::before { content:""; display:inline-block; width:9px; height:9px; margin-right:9px; border-radius:50%; background:var(--accent) }
+.graph h2 strong::before { background:#e79748 }
+.memory h2 strong::before { background:#23ac8c }
+[data-phase=code] .editor, [data-phase=memory] .memory, [data-phase=flow] .graph { border-color:color-mix(in srgb,var(--accent) 55%,var(--paper)) }
+.source { flex:1; min-height:0; display:flex; font:14px/28px var(--mono) }
+.source > div { overflow:hidden; padding:16px 0; width:44px; text-align:center; color:var(--muted); border-right:1px solid var(--line) }
+.current { background:var(--tint); color:var(--accent); box-shadow:inset 3px 0 var(--accent); font-weight:700 }
+textarea { padding:16px 12px; flex:1; min-width:0; resize:none; white-space:pre; tab-size:4; caret-color:var(--accent) }
+textarea:focus-visible { outline-offset:-2px }
+.run { padding:12px; border-top:1px solid var(--line) }
+.run button { width:100%; min-height:43px }
+[role=alert] { padding:12px; font-size:14px; background:#ffeaef; color:#8a1839; border-radius:12px; border:none; box-shadow:none; max-height:25vh; overflow:auto }
+.canvas, .values { flex:1; min-height:0 }
+.canvas, .cflow-flow-shell.fixed {
+  background:radial-gradient(var(--line) 1px, transparent 1.2px) center / 17px 17px, var(--paper);
 }
-
-html,
-body,
-#root {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
+.cflow-flow-shell.fixed { width:auto; height:auto; z-index:1400; box-shadow:0 0 0 24px #17182ba8; border:1px solid var(--line) }
+[aria-label="Flowchart controls"] { background:var(--paper); border:1px solid var(--line); box-shadow:0 4px 14px #19194712 }
+[aria-label="Flowchart controls"] button { padding:0 6px; min-width:30px; min-height:30px; border:none; font-size:12px }
+.cflow-flow-node { color:#242637; border:1px solid #b7b9ca; box-shadow:0 4px 12px #20224c12; font-size:14px }
+.cflow-flow-node[data-active=true] { outline:3px solid var(--button); outline-offset:2px }
+.cflow-flow-shell path[stroke="#171717"] { stroke:var(--muted) }
+#cflow-arrow path { fill:var(--muted) }
+.placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; max-width:240px; margin:auto; text-align:center; font-size:14px; color:var(--muted); padding:12px }
+.placeholder strong { margin:16px 0 5px; color:var(--ink); font-size:17px }
+.placeholder svg, .placeholder b { color:var(--accent); font:32px var(--mono) }
+.values { overflow:auto; padding:14px }
+[data-memory], [data-call-frame], aside[aria-label="Call stack"] { border:1px solid var(--line); border-radius:12px; box-shadow:none; background:var(--bg); overflow-wrap:anywhere; margin-bottom:10px }
+[data-memory]:has(.change) { background:var(--tint); translate:none }
+.change { position:absolute; top:12px; right:12px; font-size:12px; color:var(--accent) }
+.memory { position:relative }
+.stack-toggle { position:absolute; top:10px; right:12px; min-height:32px; font-size:12px; background:var(--tint); color:var(--accent) }
+aside[aria-label="Call stack"][inert] { pointer-events:none }
+aside[aria-label="Call stack"] { overflow:hidden; background:var(--paper); box-shadow:0 8px 24px #13144325 }
+aside[aria-label="Call stack"] > div { background:var(--paper); border-color:var(--line) }
+.studio footer { flex-shrink:0 }
+.studio .transport { padding:12px 18px }
+progress::-webkit-progress-bar { background:var(--line); border-radius:6px }
+progress::-webkit-progress-value { background:var(--accent); border-radius:6px }
+progress { appearance:none; flex:1; min-width:0; height:8px; accent-color:var(--accent); margin:0 10px }
+.studio footer p { text-align:center; background:var(--tint); padding:9px 14px; font:13px/1.55 var(--mono); max-height:14vh; overflow:auto; overflow-wrap:anywhere }
+* { scrollbar-width:thin; scrollbar-color:var(--line) transparent }
+@media(max-width:960px) {
+  .studio nav { display:flex; gap:6px }
+  .studio nav button { flex:1 }
+  .studio main { grid-template-columns:1fr; grid-template-rows:1fr }
+  .studio section { grid-area:1/1 }
+  [data-view]:not([data-view=Code]) .editor, [data-view]:not([data-view=Flow]) .graph, [data-view]:not([data-view=Memory]) .memory { visibility:hidden }
+  .cflow-usage-badges { position:static; grid-row:2; justify-self:center; translate:none; font-size:10px }
+  #root:has(.cflow-usage-badges) { grid-template-rows:68px 34px 1fr }
+  .studio { height:calc(100dvh - 102px); padding:6px 10px 10px; gap:8px }
+  .intro { grid-template-columns:1fr; max-width:530px; gap:42px }
+  h1 { font-size:clamp(44px,10vw,68px) }
 }
-
-* {
-  box-sizing: border-box;
+@media(max-width:570px) {
+  .bar { gap:6px; padding:0 10px }
+  .brand { font-size:17px; gap:6px }
+  .brand img { width:28px }
+  .bar button { padding:0 9px; font-size:13px }
+  .cflow-theme-palette-label { display:none }
+  .intro, .start { padding:32px 0 }
+  .intro > div p, .start p { font-size:16px }
+  .demo code { font-size:14px }
+  .demo small { margin-right:14px; width:24px }
+  .file, .registers, .demo .transport, .demo p { padding:12px; font-size:13px }
+  .demo button, .studio button { padding:0 9px; font-size:13px }
+  .transport { gap:5px }
+  .studio .transport { padding:8px; flex-wrap:wrap }
+  .studio .transport span { margin-left:auto }
+  progress { order:1; flex-basis:100%; margin:3px 0 0 }
+  .studio section > h2 { min-height:44px }
+  .stack-toggle { top:6px }
+  .source { font-size:16px }
+  .choices { gap:8px }
+  .choices strong { font-size:30px }
+  .choices i { right:7px; top:7px }
 }
-
-@keyframes codeMarkerIn {
-  0% {
-    opacity: 0;
-    transform: translate(-5px, -50%) scale(0.5);
-  }
-
-  70% {
-    opacity: 1;
-    transform: translate(1px, -50%) scale(1.15);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translate(0, -50%) scale(1);
-  }
-}
-
-/* ------------------------------------------------------------
-   EXECUTION LINE HIGHLIGHT
------------------------------------------------------------- */
-
-[class*="w-[54px]"] {
-  overflow: visible !important;
-  z-index: 20 !important;
-  line-height: 28px !important;
-}
-
-[class*="w-[54px]"] > div {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  height: 28px !important;
-  min-height: 28px !important;
-  line-height: 28px !important;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-[class*="w-[54px]"] > div.font-bold {
-  z-index: 2;
-}
-
-/*
- * The execution marker is tied to the exact same 28px row used by
- * both the line numbers and textarea. It begins after the 54px
- * gutter, matching the original C·FLOW editor treatment.
- */
-[class*="w-[54px]"] > div.font-bold::after {
-  content: "";
-  position: absolute;
-  left: 54px;
-  top: 0;
-  width: 1200px;
-  height: 28px;
-  pointer-events: none;
-  z-index: 0;
-  background: rgba(218, 190, 116, 0.72);
-  border-top: 1px solid rgba(145, 119, 58, 0.28);
-  border-bottom: 1px solid rgba(145, 119, 58, 0.28);
-}
-
-/* Keep the textarea's text above the transparent execution marker. */
-main > section:first-child textarea {
-  position: relative;
-  z-index: 30 !important;
-  box-sizing: border-box !important;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
-  font-size: 14px !important;
-  line-height: 28px !important;
-  padding-top: 24px !important;
-  padding-bottom: 24px !important;
-}
-
-.cflow-dark main > section:first-child textarea {
-  background-image: none !important;
-}
-
-/* ------------------------------------------------------------
-   DARK MODE — MEMORY CARDS
------------------------------------------------------------- */
-.cflow-dark [data-memory] {
-  background: #30343A !important;
-  color: #F1EEE8 !important;
-  border-color: #15181C !important;
-  box-shadow: 4px 4px 0 #121519 !important;
-  -webkit-text-fill-color: #F1EEE8;
-}
-
-.cflow-dark [data-memory] > div:first-of-type {
-  color: #AEB4BB !important;
-  -webkit-text-fill-color: #AEB4BB;
-}
-
-.cflow-dark [data-memory][style] {
-  color: #F4F0E8 !important;
-}
-
-.cflow-dark [data-memory] span,
-.cflow-dark [data-memory] div {
-  -webkit-text-fill-color: inherit;
-}
-
-.cflow-dark [data-memory]:has(.animate\[memoryUpdateIn_0\.35s_ease-out\]) {
-  background: #D2B878 !important;
-  color: #20242A !important;
-  border-color: #17191C !important;
-  box-shadow: 7px 7px 0 #111418 !important;
-}
-
-.cflow-dark [data-memory]:has(.animate\[memoryUpdateIn_0\.35s_ease-out\]) > div:first-of-type {
-  color: #5D5544 !important;
-}
-
-.cflow-dark [data-memory]:has(.animate\[memoryUpdateIn_0\.35s_ease-out\]) span,
-.cflow-dark [data-memory]:has(.animate\[memoryUpdateIn_0\.35s_ease-out\]) div {
-  -webkit-text-fill-color: inherit;
-}
-
-/* ------------------------------------------------------------
-   DARK MODE — CODE EXECUTION LINE
------------------------------------------------------------- */
-.cflow-dark [class*="w-[54px]"] > div.font-bold {
-  color: #F6F0E5 !important;
-  -webkit-text-fill-color: #F6F0E5 !important;
-}
-
-.cflow-dark [class*="w-[54px]"] > div.font-bold::after {
-  background: rgba(210, 184, 120, 0.72);
-  border-top-color: rgba(210, 184, 120, 0.28);
-  border-bottom-color: rgba(210, 184, 120, 0.28);
-}
-
-.cflow-dark main > section:first-child textarea {
-  color: #F3EFE7 !important;
-  -webkit-text-fill-color: #F3EFE7 !important;
-  text-shadow: none !important;
-  caret-color: #E8C77A !important;
-}
-
-.cflow-dark main > section:first-child textarea::selection {
-  background: #6F6247 !important;
-  color: #FFF9F0 !important;
-  -webkit-text-fill-color: #FFF9F0 !important;
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important }
 }

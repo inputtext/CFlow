@@ -5,7 +5,7 @@ const NODE_H = 72;
 const CONDITION_H = 88;
 const TERMINAL_H = 62;
 const GAP_Y = 116;
-const TOP_Y = 34;
+const TOP_Y = 70;
 const VIEW_W = 1400;
 const CENTER_X = 50;
 const LEFT_X = 30;
@@ -276,7 +276,7 @@ function NodeBox({ node, position, active, conditionResult, onPointerDown, dragg
   const background = type === "condition" ? "#FFE3A3" : type === "exit" ? "#FFD6E7" : type === "start" ? "#FFF9F0" : type === "output" ? "#DDF4EA" : "#FFFFFF";
   return (
     <div
-      data-flow-node={node.id}
+      data-flow-node={node.id} data-active={active}
       onPointerDown={(event) => onPointerDown(event, node.id)}
       className={`cflow-flow-node cflow-flow-node--${type} absolute z-10 flex select-none touch-none items-center justify-center border-2 border-[#171717] px-4 text-center font-mono font-bold transition-[box-shadow,transform] duration-300 ease-out ${dragging ? "cursor-grabbing shadow-[8px_8px_0_#171717]" : "cursor-grab shadow-[4px_4px_0_#171717] hover:-translate-y-1 hover:shadow-[6px_6px_0_#171717]"} ${type === "start" || type === "exit" ? "rounded-[32px]" : "rounded-[16px]"}`}
       style={{ width: NODE_W, height: nodeHeight(node), left: `${position.x}%`, top: position.y, transform: active && !dragging ? "translateX(-50%) scale(1.025)" : "translateX(-50%)", background }}
@@ -294,6 +294,7 @@ export default function FlowGraph({ nodes = null, edges = null, activeNode = nul
   const scrollRef = useRef(null);
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
+  const [draggingId, setDraggingId] = useState(null);
   const [zoom, setZoom] = useState(1);
   const [manualPositions, setManualPositions] = useState({});
   const [isMaximized, setIsMaximized] = useState(false);
@@ -338,14 +339,19 @@ export default function FlowGraph({ nodes = null, edges = null, activeNode = nul
       const container = scrollRef.current;
       const element = container?.querySelector(`[data-flow-node="${activeNode}"]`);
       if (!container || !element) return;
-      const top = element.offsetTop;
-      const bottom = top + element.offsetHeight;
-      if (top >= container.scrollTop + 24 && bottom <= container.scrollTop + container.clientHeight - 24) return;
-      const target = top - Math.max(0, (container.clientHeight - element.offsetHeight) / 2);
-      container.scrollTo({ top: Math.min(container.scrollHeight - container.clientHeight, Math.max(0, target)), behavior: "smooth" });
+      const node = element.getBoundingClientRect();
+      const box = container.getBoundingClientRect();
+      const outside = node.left < box.left || node.right > box.right ||
+        node.top < box.top + 48 || node.bottom > box.bottom;
+      if (!outside) return;
+      container.scrollTo({
+        left: container.scrollLeft + node.left - box.left + (node.width - box.width) / 2,
+        top: container.scrollTop + node.top - box.top + (node.height - box.height) / 2 - 24,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
     });
     return () => cancelAnimationFrame(frame);
-  }, [activeNode, graphHeight, isMaximized]);
+  }, [activeNode, graphHeight, isMaximized, zoom]);
 
   const resetLayout = () => setManualPositions({});
 
@@ -359,6 +365,7 @@ export default function FlowGraph({ nodes = null, edges = null, activeNode = nul
     const x = (event.clientX - rect.left) / scale;
     const y = (event.clientY - rect.top) / scale;
     const pos = layout[id] ?? autoLayout[id] ?? { x: 50, y: 34 };
+    setDraggingId(id);
     dragRef.current = { id, dx: x - (pos.x / 100) * VIEW_W, dy: y - pos.y };
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
@@ -376,7 +383,7 @@ export default function FlowGraph({ nodes = null, edges = null, activeNode = nul
       const clampedY = Math.max(8, y);
       setManualPositions((current) => ({ ...current, [drag.id]: { x: clampedX, y: clampedY } }));
     };
-    const up = () => { dragRef.current = null; };
+    const up = () => { dragRef.current = null; setDraggingId(null); };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
@@ -403,7 +410,7 @@ export default function FlowGraph({ nodes = null, edges = null, activeNode = nul
               </defs>
               {graphEdges.map((edge) => <FlowEdge key={edge.id ?? `${edge.from}-${edge.to}-${edge.type}`} edge={edge} nodesById={nodesById} layout={layout} active={edge.id === activeEdgeId} />)}
             </svg>
-            {graphNodes.map((node) => <NodeBox key={node.id} node={node} position={layout[node.id]} active={node.id === activeNode} conditionResult={conditionResult} dragging={dragRef.current?.id === node.id} onPointerDown={handlePointerDown} />)}
+            {graphNodes.map((node) => <NodeBox key={node.id} node={node} position={layout[node.id]} active={node.id === activeNode} conditionResult={conditionResult} dragging={draggingId === node.id} onPointerDown={handlePointerDown} />)}
           </div>
         </div>
       </div>

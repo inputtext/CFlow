@@ -1,15 +1,10 @@
+import CallStack from "./components/CallStack";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { executionSteps as fallbackExecutionSteps, initialState as fallbackInitialState } from "./core/mockEngine";
 import { animateVariableUpdate } from "./animations/animateVariableUpdate";
 import { animateConditionEvaluation } from "./animations/animateConditionEvaluation";
 import FlowGraph from "./components/FlowGraph";
 import { playLoopSound } from "./animations/executionSound";
-import {
-  Show,
-  SignInButton,
-  SignUpButton,
-  UserButton
-} from '@clerk/react'
 /* ============================================================
    STARTER CODE
 ============================================================ */
@@ -80,7 +75,7 @@ function App() {
 
   const [code, setCode] = useState("");
 
-  const [analyzedCode, setAnalyzedCode] = useState("");
+  const [view, setView] = useState("Code");
 
   /* ============================================================
      BACKEND ANALYSIS
@@ -105,7 +100,7 @@ function App() {
   const [animationPhase, setAnimationPhase] =
     useState("idle");
 
-  const flowScrollRef = useRef(null);
+
 
   /*
    * Backend execution is the source of truth after Analyze.
@@ -141,23 +136,13 @@ function App() {
   }, [code]);
 
   /* ============================================================
-     INITIALIZE EDITOR WHEN LANGUAGE CHANGES
+     OPEN STARTER PROGRAM
   ============================================================ */
 
-  useEffect(() => {
-    if (!language) return;
-
-    const starter = STARTER_CODE[language];
-
-    setCode(starter);
-    setAnalyzedCode(starter);
-    setAnalysisResult(null);
-    setAnalysisError(null);
-
-    setCurrentStep(0);
-    setUpdatedVariable(null);
-    setAnimationPhase("idle");
-  }, [language]);
+  const openWorkspace = () => {
+    setCode(STARTER_CODE[language]);
+    setShowWorkspace(true);
+  };
 
   /* ============================================================
      FLOW NODE
@@ -206,74 +191,20 @@ function App() {
   ]);
 
   /* ============================================================
-     FLOW AUTO SCROLL
-  ============================================================ */
-
-  useEffect(() => {
-    if (!currentFlowNode) return;
-
-    const container =
-      flowScrollRef.current;
-
-    if (!container) return;
-
-    const node =
-      container.querySelector(
-        `[data-flow-node="${currentFlowNode}"]`
-      );
-
-    if (!node) return;
-
-    const containerRect =
-      container.getBoundingClientRect();
-
-    const nodeRect =
-      node.getBoundingClientRect();
-
-    const topSafeZone =
-      containerRect.top + 90;
-
-    const bottomSafeZone =
-      containerRect.bottom - 90;
-
-    const nodeIsAbove =
-      nodeRect.top < topSafeZone;
-
-    const nodeIsBelow =
-      nodeRect.bottom > bottomSafeZone;
-
-    if (nodeIsAbove || nodeIsBelow) {
-      const targetScroll =
-        container.scrollTop +
-        (nodeRect.top -
-          containerRect.top) -
-        container.clientHeight / 2 +
-        nodeRect.height / 2;
-
-      container.scrollTo({
-        top: Math.max(0, targetScroll),
-        behavior: "smooth",
-      });
-    }
-  }, [currentFlowNode]);
-
-  /* ============================================================
      EXECUTION CHOREOGRAPHY
   ============================================================ */
 
   useEffect(() => {
-    if (!step) {
-      setAnimationPhase("idle");
-      setUpdatedVariable(null);
-      return;
-    }
+    if (!step) return;
 
     let flowTimer;
     let memoryTimer;
     let settleTimer;
 
-    setAnimationPhase("code");
-    setUpdatedVariable(null);
+    const frame = requestAnimationFrame(() => {
+      setAnimationPhase("code");
+      setUpdatedVariable(null);
+    });
 
     flowTimer = setTimeout(() => {
       setAnimationPhase("flow");
@@ -303,6 +234,7 @@ function App() {
     }, 1300);
 
     return () => {
+      cancelAnimationFrame(frame);
       clearTimeout(flowTimer);
       clearTimeout(memoryTimer);
       clearTimeout(settleTimer);
@@ -349,6 +281,15 @@ function App() {
   /* ============================================================
      CODE EDITOR SCROLL SYNC
   ============================================================ */
+
+  useEffect(() => {
+    const editor = textareaRef.current;
+    if (!editor || !step?.line) return;
+    const top = (step.line - 1) * 28;
+    if (top < editor.scrollTop || top + 60 > editor.scrollTop + editor.clientHeight) {
+      editor.scrollTop = Math.max(0, top - editor.clientHeight / 3);
+    }
+  }, [step]);
 
   const handleCodeScroll = () => {
     if (!textareaRef.current) return;
@@ -434,17 +375,11 @@ function App() {
         execution: normalizedExecution,
       });
 
-      setAnalyzedCode(code);
+      setView("Flow");
       setCurrentStep(0);
       setUpdatedVariable(null);
       setAnimationPhase("idle");
 
-      if (flowScrollRef.current) {
-        flowScrollRef.current.scrollTo({
-          top: 0,
-          behavior: "smooth",
-        });
-      }
     } catch (error) {
       console.error("C·FLOW analysis error:", error);
 
@@ -490,12 +425,6 @@ function App() {
     setUpdatedVariable(null);
     setAnimationPhase("idle");
 
-    if (flowScrollRef.current) {
-      flowScrollRef.current.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
-    }
   };
 
   const isAtEnd =
@@ -539,39 +468,7 @@ function App() {
           }
         `}
       >
-        {isUpdated && (
-          <div
-            className="
-              absolute
-              -left-[88px]
-              top-1/2
-              flex
-              -translate-y-1/2
-              items-center
-              gap-2
-              whitespace-nowrap
-              font-mono
-              text-[9px]
-              font-black
-              tracking-wider
-              animate-[memoryUpdateIn_0.35s_ease-out]
-            "
-          >
-            <span>
-              UPDATED
-            </span>
-
-            <span
-              className="
-                text-base
-                leading-none
-                animate-[arrowMove_0.5s_ease-out]
-              "
-            >
-              →
-            </span>
-          </div>
-        )}
+        {isUpdated && <small className="change">Updated</small>}
 
         <div
           className="
@@ -625,6 +522,7 @@ function App() {
               )}
 
             <span
+              data-current-value
               key={`value-${currentStep}`}
               className={`
                 relative
@@ -686,1421 +584,112 @@ function App() {
 
   if (!showWorkspace) {
     return (
-      <div
-        className="
-          fixed
-          inset-0
-          overflow-x-hidden
-          overflow-y-auto
-          bg-[#FFF9F0]
-          text-[#171717]
-        "
-      >
-        <div
-          className="
-            mx-auto
-            min-h-full
-            w-full
-            max-w-[900px]
-            px-6
-            py-8
-            pb-10
-            sm:py-12
-            sm:pb-14
-          "
-        >
-          <div
-            className="
-              mb-12
-              flex
-              items-end
-              justify-between
-              border-b-2
-              border-[#171717]
-              pb-5
-            "
-          >
-            <div>
-              <div
-                className="
-                  font-mono
-                  text-[10px]
-                  font-black
-                  uppercase
-                  tracking-[0.28em]
-                  opacity-50
-                "
-              >
-                Interactive execution visualizer
-              </div>
-
-              <h1
-                className="
-                  mt-2
-                  text-[46px]
-                  font-black
-                  tracking-[-0.055em]
-                  sm:text-[58px]
-                "
-              >
-                C·FLOW
-              </h1>
-            </div>
-
-            <div
-              className="
-                hidden
-                border-2
-                border-[#171717]
-                bg-white
-                px-3
-                py-2
-                font-mono
-                text-[10px]
-                font-bold
-                shadow-[3px_3px_0_#171717]
-                sm:block
-              "
-            >
-              C / C++
-            </div>
-          </div>
-
-          <div className="mb-9 max-w-[620px]">
-            <p
-              className="
-                font-mono
-                text-[11px]
-                font-bold
-                uppercase
-                tracking-[0.2em]
-                opacity-50
-              "
-            >
-              Step 01 / Choose your language
-            </p>
-
-            <h2
-              className="
-                mt-3
-                text-[30px]
-                font-black
-                tracking-[-0.035em]
-                sm:text-[38px]
-              "
-            >
-              What are we visualizing?
-            </h2>
-
-            <p
-              className="
-                mt-3
-                max-w-[560px]
-                font-mono
-                text-sm
-                leading-6
-                opacity-60
-              "
-            >
-              Choose a language first. Your editor and
-              analysis pipeline will use this choice to
-              understand the code you write.
-            </p>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2">
-
-            {/* C */}
-
-            <button
-              type="button"
-              onClick={() => setLanguage("C")}
-              className={`
-                group
-                relative
-                min-h-[250px]
-                border-2
-                border-[#171717]
-                p-7
-                text-left
-                transition-all
-                duration-300
-                ease-out
-
-                ${
-                  language === "C"
-                    ? "translate-y-[-4px] bg-[#DDF4FF] shadow-[8px_8px_0_#171717]"
-                    : "bg-white shadow-[4px_4px_0_#171717] hover:-translate-y-1 hover:shadow-[6px_6px_0_#171717]"
-                }
-              `}
-            >
-              <div className="flex items-start justify-between">
-                <span
-                  className="
-                    flex
-                    h-12
-                    w-12
-                    items-center
-                    justify-center
-                    border-2
-                    border-[#171717]
-                    bg-[#FFF9F0]
-                    font-mono
-                    text-xl
-                    font-black
-                    shadow-[2px_2px_0_#171717]
-                    transition-transform
-                    duration-300
-                    group-hover:rotate-[-4deg]
-                  "
-                >
-                  C
-                </span>
-
-                <span
-                  className={`
-                    border-2
-                    border-[#171717]
-                    px-2.5
-                    py-1
-                    font-mono
-                    text-[9px]
-                    font-black
-                    uppercase
-                    tracking-wider
-                    transition-all
-                    duration-300
-
-                    ${
-                      language === "C"
-                        ? "bg-[#FFE3A3] opacity-100"
-                        : "bg-[#FFF9F0] opacity-0"
-                    }
-                  `}
-                >
-                  Selected
-                </span>
-              </div>
-
-              <h3 className="mt-10 text-[26px] font-black">
-                C
-              </h3>
-
-              <p
-                className="
-                  mt-2
-                  max-w-[330px]
-                  font-mono
-                  text-[12px]
-                  leading-5
-                  opacity-55
-                "
-              >
-                Procedural programming with direct,
-                low-level control.
-              </p>
-
-              <div
-                className="
-                  absolute
-                  bottom-6
-                  right-7
-                  font-mono
-                  text-[10px]
-                  font-bold
-                  opacity-40
-                "
-              >
-                .c
-              </div>
+      <main className="start">
+        <div className="eyebrow">New workspace</div>
+        <h1>Choose a language</h1>
+        <p>Start with a loop example or paste your own program into the editor.</p>
+        <div className="choices">
+          {["C", "C++"].map((name) => (
+            <button key={name} aria-pressed={language === name} onClick={() => setLanguage(name)}>
+              <strong>{name}</strong>
+              <span>{name === "C" ? "main.c" : "main.cpp"}</span>
+              <i aria-hidden="true">{language === name && "✓"}</i>
             </button>
-
-            {/* C++ */}
-
-            <button
-              type="button"
-              onClick={() => setLanguage("C++")}
-              className={`
-                group
-                relative
-                min-h-[250px]
-                border-2
-                border-[#171717]
-                p-7
-                text-left
-                transition-all
-                duration-300
-                ease-out
-
-                ${
-                  language === "C++"
-                    ? "translate-y-[-4px] bg-[#E8DFFF] shadow-[8px_8px_0_#171717]"
-                    : "bg-white shadow-[4px_4px_0_#171717] hover:-translate-y-1 hover:shadow-[6px_6px_0_#171717]"
-                }
-              `}
-            >
-              <div className="flex items-start justify-between">
-                <span
-                  className="
-                    flex
-                    h-12
-                    w-12
-                    items-center
-                    justify-center
-                    border-2
-                    border-[#171717]
-                    bg-[#FFF9F0]
-                    font-mono
-                    text-[17px]
-                    font-black
-                    shadow-[2px_2px_0_#171717]
-                    transition-transform
-                    duration-300
-                    group-hover:rotate-[4deg]
-                  "
-                >
-                  C++
-                </span>
-
-                <span
-                  className={`
-                    border-2
-                    border-[#171717]
-                    px-2.5
-                    py-1
-                    font-mono
-                    text-[9px]
-                    font-black
-                    uppercase
-                    tracking-wider
-                    transition-all
-                    duration-300
-
-                    ${
-                      language === "C++"
-                        ? "bg-[#FFE3A3] opacity-100"
-                        : "bg-[#FFF9F0] opacity-0"
-                    }
-                  `}
-                >
-                  Selected
-                </span>
-              </div>
-
-              <h3 className="mt-10 text-[26px] font-black">
-                C++
-              </h3>
-
-              <p
-                className="
-                  mt-2
-                  max-w-[330px]
-                  font-mono
-                  text-[12px]
-                  leading-5
-                  opacity-55
-                "
-              >
-                Modern C++ with classes, STL,
-                and object-oriented patterns.
-              </p>
-
-              <div
-                className="
-                  absolute
-                  bottom-6
-                  right-7
-                  font-mono
-                  text-[10px]
-                  font-bold
-                  opacity-40
-                "
-              >
-                .cpp
-              </div>
-            </button>
-          </div>
-
-          {/* CONTINUE */}
-
-          <div
-            className="
-              mt-8
-              flex
-              items-center
-              justify-between
-              gap-4
-              border-t-2
-              border-[#171717]
-              bg-[#FFF9F0]
-              pt-5
-              pb-4
-            "
-          >
-            <div
-              className="
-                font-mono
-                text-[10px]
-                font-bold
-                uppercase
-                tracking-[0.15em]
-                opacity-45
-              "
-            >
-              {language
-                ? `${language} selected`
-                : "Select a language to continue"}
-            </div>
-
-            <button
-              type="button"
-              disabled={!language}
-              onClick={() =>
-                setShowWorkspace(true)
-              }
-              className="
-                group
-                border-2
-                border-[#171717]
-                bg-[#171717]
-                px-6
-                py-3
-                font-mono
-                text-[12px]
-                font-black
-                uppercase
-                tracking-wider
-                text-white
-                shadow-[4px_4px_0_#FFE3A3]
-                transition-all
-                duration-200
-                hover:-translate-y-1
-                hover:shadow-[6px_6px_0_#FFE3A3]
-                active:translate-y-0
-                active:shadow-[2px_2px_0_#FFE3A3]
-                disabled:pointer-events-none
-                disabled:opacity-25
-              "
-            >
-              Continue
-
-              <span
-                className="
-                  ml-3
-                  inline-block
-                  transition-transform
-                  duration-200
-                  group-hover:translate-x-1
-                "
-              >
-                →
-              </span>
-            </button>
-          </div>
+          ))}
         </div>
-      </div>
+        <button className="primary" disabled={!language} onClick={openWorkspace}>
+          Open workspace →
+        </button>
+      </main>
     );
   }
 
-  /* ============================================================
-     WORKSPACE
-  ============================================================ */
-
+  const count = activeExecutionSteps.length;
+  const panels = ["Code", "Flow", "Memory"];
   return (
-    <div
-      className="
-        flex
-        h-dvh
-        min-h-0
-        flex-col
-        overflow-hidden
-        bg-[#FFF9F0]
-        text-[#171717]
-      "
-    >
-
-      {/* ========================================================
-          HEADER
-      ======================================================== */}
-
-      <header
-        className="
-          flex
-          h-[74px]
-          shrink-0
-          items-center
-          justify-between
-          border-b-2
-          border-[#171717]
-          bg-[#FFF9F0]
-          px-8
-        "
-      >
-        <div
-          className="
-            flex
-            items-baseline
-            gap-5
-          "
-        >
-          <h1
-            className="
-              text-[28px]
-              font-black
-              tracking-[-0.04em]
-            "
-          >
-            C·FLOW
-          </h1>
-
-          <span
-            className="
-              font-mono
-              text-[15px]
-              opacity-55
-            "
-          >
-            {language === "C"
-              ? "main.c"
-              : "main.cpp"}
-          </span>
-        </div>
-
-        <div
-          className="
-            flex
-            items-center
-            gap-5
-          "
-        >
-          <span
-            className="
-              border-2
-              border-[#171717]
-              bg-[#DDF4FF]
-              px-4
-              py-2
-              font-mono
-              text-sm
-              font-bold
-              shadow-[2px_2px_0_#171717]
-            "
-          >
-            {language}
-          </span>
-
-          <span
-            className="
-              flex
-              items-center
-              gap-2
-              font-mono
-              text-sm
-            "
-          >
-            <span
-              className={`
-                h-3
-                w-3
-                rounded-full
-                border
-                border-[#171717]
-                transition-all
-                duration-500
-
-                ${
-                  animationPhase === "code"
-                    ? "scale-110 bg-[#FFE3A3]"
-                    : animationPhase === "flow"
-                      ? "scale-110 bg-[#E8DFFF]"
-                      : animationPhase === "memory"
-                        ? "scale-125 bg-[#DFF7E8]"
-                        : isAtEnd
-                          ? "scale-125 bg-[#FFD6E7]"
-                          : "bg-[#DFF7E8]"
-                }
-              `}
-            />
-
-            {animationPhase === "code"
-              ? "EXECUTING"
-              : animationPhase === "flow"
-                ? "TRAVERSING"
-                : animationPhase === "memory"
-                  ? "UPDATING"
-                  : isAtEnd
-                    ? "FINISHED"
-                    : "READY"}
-          </span>
-        </div>
-      </header>
-
-      {/* ========================================================
-          WORKSPACE
-      ======================================================== */}
-
-      <main
-        className="
-          grid
-          min-h-0
-          flex-1
-          grid-cols-[minmax(260px,0.95fr)_minmax(360px,1.35fr)_minmax(260px,0.9fr)]
-          gap-4
-          overflow-hidden
-          p-5
-        "
-      >
-
-        {/* ======================================================
-            CODE EDITOR
-        ====================================================== */}
-
-        <section
-          className={`
-            flex
-            min-h-0
-            min-w-0
-            flex-col
-            overflow-hidden
-            border-2
-            border-[#171717]
-            bg-[#DDF4FF]
-            shadow-[4px_4px_0_#171717]
-            transition-all
-            duration-500
-            ease-out
-
-            ${
-              animationPhase === "code"
-                ? "translate-y-[-1px] shadow-[6px_6px_0_#171717] ring-2 ring-[#171717] ring-offset-2 ring-offset-[#FFF9F0]"
-                : "opacity-90"
-            }
-          `}
-        >
-
-          {/* HEADER */}
-
-          <div
-            className="
-              flex
-              h-[62px]
-              shrink-0
-              items-center
-              justify-between
-              border-b-2
-              border-[#171717]
-              px-6
-            "
-          >
-            <p
-              className="
-                text-xs
-                font-black
-                uppercase
-                tracking-[0.22em]
-              "
-            >
-              Code
-            </p>
-
-            <span
-              className="
-                font-mono
-                text-[10px]
-                font-bold
-                uppercase
-                opacity-45
-              "
-            >
-              {analysisResult
-                ? "backend analysis"
-                : `${codeLines.length} lines`}
-            </span>
-          </div>
-
-          {/* EDITOR */}
-
-          <div
-            className="
-              relative
-              min-h-0
-              flex-1
-              overflow-hidden
-            "
-          >
-
-            <div
-              className="
-                absolute
-                inset-0
-                overflow-hidden
-              "
-            >
-
-              {/* LINE NUMBERS */}
-
-              <div
-                ref={lineNumberRef}
-                className="
-                  pointer-events-none
-                  absolute
-                  bottom-0
-                  left-0
-                  top-0
-                  z-10
-                  w-[54px]
-                  overflow-hidden
-                  bg-[#DDF4FF]
-                  px-3
-                  py-6
-                  font-mono
-                  text-[14px]
-                  leading-7
-                  text-right
-                  select-none
-                "
-              >
-                {codeLines.map((line) => {
-                  const active =
-                    step?.line === line.number;
-
-                  return (
-                    <div
-                      key={line.number}
-                      className={`
-                        h-7
-                        transition-all
-                        duration-300
-
-                        ${
-                          active
-                            ? "font-bold text-[#171717]"
-                            : "opacity-35"
-                        }
-                      `}
-                    >
-                      {String(
-                        line.number
-                      ).padStart(2, "0")}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* EDITABLE TEXTAREA */}
-
-              <textarea
-                ref={textareaRef}
-                value={code}
-                onChange={(event) => {
-                  setCode(event.target.value);
-                  setAnalysisResult(null);
-                  setAnalysisError(null);
-                }}
-                onScroll={handleCodeScroll}
-                spellCheck={false}
-                wrap="off"
-                aria-label="C or C++ code editor"
-                className="
-                  absolute
-                  inset-0
-                  h-full
-                  w-full
-                  resize-none
-                  overflow-auto
-                  border-0
-                  bg-transparent
-                  px-0
-                  py-6
-                  pl-[69px]
-                  pr-6
-                  font-mono
-                  text-[14px]
-                  leading-7
-                  text-[#171717]
-                  outline-none
-                  selection:bg-[#FFE3A3]
-                  selection:text-[#171717]
-                "
-              />
-
+    <div className="studio">
+      <nav aria-label="Workspace panels">
+        {panels.map((panel) => (
+          <button key={panel} aria-pressed={view === panel} onClick={() => setView(panel)}>{panel}</button>
+        ))}
+      </nav>
+      <main data-view={view} data-phase={animationPhase}>
+        <section className="editor">
+          <h2><strong>{language === "C" ? "main.c" : "main.cpp"}</strong>{codeLines.length} lines</h2>
+          <div className="source">
+            <div ref={lineNumberRef} aria-hidden="true">
+              {codeLines.map(({number}) => (
+                <div key={number} className={step?.line === number ? "current" : ""}>{number}</div>
+              ))}
             </div>
-
+            <textarea ref={textareaRef} value={code} readOnly={isAnalyzing}
+              onChange={(event) => {
+                setCode(event.target.value);
+                setAnalysisResult(null);
+                setAnimationPhase("idle");
+                setUpdatedVariable(null);
+                setCurrentStep(0);
+                setAnalysisError(null);
+              }}
+              onScroll={handleCodeScroll} spellCheck={false} wrap="off" aria-label="C or C++ code editor" />
           </div>
-
-          {/* EDITOR FOOTER */}
-
-          <div
-            className="
-              flex
-              shrink-0
-              items-center
-              justify-between
-              gap-3
-              border-t-2
-              border-[#171717]
-              bg-[#DDF4FF]
-              px-4
-              py-3
-            "
-          >
-            <span
-              className="
-                font-mono
-                text-[9px]
-                font-bold
-                uppercase
-                tracking-wider
-                opacity-45
-              "
-            >
-              {language} source
-            </span>
-
-            {analysisError && (
-              <div
-                className="
-                  max-w-[45%]
-                  font-mono
-                  text-[9px]
-                  font-bold
-                  leading-4
-                  text-[#8B1E1E]
-                "
-                title={analysisError}
-              >
-                ERROR: {analysisError}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={analyzeCode}
-              disabled={!code.trim() || isAnalyzing}
-              className="
-                group
-                shrink-0
-                border-2
-                border-[#171717]
-                bg-[#171717]
-                px-4
-                py-2
-                font-mono
-                text-[10px]
-                font-black
-                uppercase
-                tracking-wider
-                text-white
-                shadow-[3px_3px_0_#FFE3A3]
-                transition-all
-                duration-200
-                hover:-translate-y-0.5
-                hover:shadow-[4px_4px_0_#FFE3A3]
-                active:translate-y-0
-                disabled:pointer-events-none
-                disabled:opacity-30
-              "
-            >
-              {isAnalyzing
-                ? "Analyzing..."
-                : "Analyze & Visualize"}
-              <span
-                className="
-                  ml-2
-                  inline-block
-                  transition-transform
-                  duration-200
-                  group-hover:translate-x-1
-                "
-              >
-                →
-              </span>
+          {analysisError && <p role="alert">{analysisError}</p>}
+          <div className="run">
+            <button className="primary" onClick={analyzeCode} disabled={!code.trim() || isAnalyzing}>
+              {isAnalyzing ? "Analyzing…" : "Analyze & Visualize →"}
             </button>
           </div>
         </section>
-
-        {/* ======================================================
-            FLOW
-        ====================================================== */}
-
-        <section
-          className={`
-            flex
-            min-h-0
-            min-w-0
-            flex-col
-            overflow-hidden
-            border-2
-            border-[#171717]
-            bg-[#E8DFFF]
-            shadow-[4px_4px_0_#171717]
-            transition-all
-            duration-500
-            ease-out
-
-            ${
-              animationPhase === "flow"
-                ? "translate-y-[-1px] shadow-[6px_6px_0_#171717] ring-2 ring-[#171717] ring-offset-2 ring-offset-[#FFF9F0]"
-                : "opacity-90"
-            }
-          `}
-        >
-          <div
-            className="
-              flex
-              h-[62px]
-              shrink-0
-              items-center
-              justify-between
-              border-b-2
-              border-[#171717]
-              px-6
-            "
-          >
-            <p
-              className="
-                text-xs
-                font-black
-                uppercase
-                tracking-[0.22em]
-              "
-            >
-              Flow
-            </p>
-
-            <span
-              className="
-                font-mono
-                text-xs
-                font-bold
-                opacity-75
-              "
-            >
-              STEP{" "}
-              {String(
-                currentStep + 1
-              ).padStart(2, "0")}
-            </span>
-          </div>
-
-          <div
-            ref={flowScrollRef}
-            className="
-              min-h-0
-              flex-1
-              overflow-x-hidden
-              overflow-y-auto
-              scroll-smooth
-            "
-          >
-            <div
-              className="
-                flex
-                min-h-full
-                min-w-full
-                justify-center
-              "
-            >
-              <FlowGraph
-                nodes={analysisResult?.nodes ?? []}
-                edges={analysisResult?.edges ?? []}
-
-                activeNode={
-                  animationPhase === "flow" ||
-                  animationPhase === "memory"
-                    ? currentFlowNode
-                    : null
-                }
-
-                activeEdge={
-                  animationPhase === "flow" ||
-                  animationPhase === "memory"
-                    ? activeFlowEdge
-                    : null
-                }
-
-                conditionResult={
-                  conditionResult
-                }
-              />
-            </div>
+        <section className="graph">
+          <h2><strong>Control flow</strong>{count ? "Step " + (currentStep + 1) : "Flowchart"}</h2>
+          <div className="canvas">
+            {analysisResult?.nodes?.length ? (
+              <FlowGraph nodes={analysisResult.nodes} edges={analysisResult.edges}
+                activeNode={currentFlowNode} activeEdge={activeFlowEdge} conditionResult={conditionResult} />
+            ) : (
+              <div className="placeholder">
+                <svg width="124" height="94" viewBox="0 0 124 94" aria-hidden="true">
+                  <path d="M62 24v16M62 40H23v30M62 40h39v30" fill="none" stroke="currentColor" strokeWidth="2"/>
+                  <g fill="var(--tint)" stroke="currentColor" strokeWidth="2">
+                    <rect x="41" y="2" width="42" height="22" rx="11"/>
+                    <rect x="2" y="69" width="42" height="22" rx="6"/>
+                    <rect x="80" y="69" width="42" height="22" rx="6"/>
+                    <path d="M62 27l14 13-14 13-14-13z"/>
+                  </g>
+                </svg>
+                <strong>{isAnalyzing ? "Building flowchart…" : "Trace your program"}</strong>
+                Analyze your code to see the path through each branch.
+              </div>
+            )}
           </div>
         </section>
-
-        {/* ======================================================
-            MEMORY
-        ====================================================== */}
-
-        <section
-          className={`
-            flex
-            min-h-0
-            min-w-0
-            flex-col
-            overflow-hidden
-            border-2
-            border-[#171717]
-            bg-[#DFF7E8]
-            shadow-[4px_4px_0_#171717]
-            transition-all
-            duration-500
-            ease-out
-
-            ${
-              animationPhase === "memory"
-                ? "translate-y-[-1px] shadow-[6px_6px_0_#171717] ring-2 ring-[#171717] ring-offset-2 ring-offset-[#FFF9F0]"
-                : "opacity-90"
-            }
-          `}
-        >
-          <div
-            className="
-              flex
-              h-[62px]
-              shrink-0
-              items-center
-              justify-between
-              border-b-2
-              border-[#171717]
-              px-6
-            "
-          >
-            <p
-              className="
-                text-xs
-                font-black
-                uppercase
-                tracking-[0.22em]
-              "
-            >
-              Memory
-            </p>
-          </div>
-
-          <div
-            className="
-              min-h-0
-              flex-1
-              overflow-y-auto
-              overflow-x-visible
-              px-5
-              py-6
-            "
-          >
-            <div className="space-y-5">
-              {Object.entries(variables || {}).length > 0 ? (
-                Object.entries(variables).map(
-                  ([name, value]) => (
-                    <MemoryCard
-                      key={name}
-                      name={name}
-                      value={value}
-                    />
-                  )
-                )
-              ) : (
-                <div
-                  className="
-                    border-2
-                    border-[#171717]
-                    bg-white
-                    p-5
-                    font-mono
-                    text-[11px]
-                    uppercase
-                    tracking-wider
-                    opacity-50
-                    shadow-[3px_3px_0_#171717]
-                  "
-                >
-                  No variables yet
-                </div>
-              )}
-            </div>
+        <section className="memory">
+          <h2><strong>Memory</strong></h2>
+          <CallStack />
+          <div className="values">
+            {Object.entries(variables).map(([name, value]) => (
+              <MemoryCard key={name} name={name} value={value} />
+            ))}
+            {!Object.keys(variables).length && (
+              <div className="placeholder"><b>{"{ }"}</b><strong>No variables yet</strong>
+                Values appear here as each variable is declared.
+              </div>
+            )}
           </div>
         </section>
       </main>
-
-      {/* ========================================================
-          EXECUTION BAR
-      ======================================================== */}
-
-      <footer
-        className="
-          shrink-0
-          border-t-2
-          border-[#171717]
-          bg-white
-        "
-      >
-        <div
-          className="
-            flex
-            min-h-[72px]
-            items-center
-            gap-3
-            px-6
-            py-3
-          "
-        >
-
-          {/* BACK */}
-
-          <button
-            onClick={goBack}
-            disabled={isAtStart}
-            aria-label="Go to previous execution step"
-            className="
-              group
-              flex
-              shrink-0
-              items-center
-              gap-2
-              border-2
-              border-[#171717]
-              bg-[#FFF9F0]
-              px-4
-              py-2
-              font-mono
-              text-[12px]
-              font-bold
-              shadow-[3px_3px_0_#171717]
-              transition-all
-              duration-150
-              hover:-translate-y-0.5
-              hover:shadow-[4px_4px_0_#171717]
-              active:translate-y-0
-              active:shadow-[2px_2px_0_#171717]
-              disabled:pointer-events-none
-              disabled:opacity-25
-            "
-          >
-            <span
-              className="
-                text-base
-                leading-none
-                transition-transform
-                duration-150
-                group-hover:-translate-x-0.5
-              "
-            >
-              ←
-            </span>
-
-            <span className="hidden sm:inline">
-              BACK
-            </span>
-          </button>
-
-          {/* RESET */}
-
-          <button
-            onClick={reset}
-            aria-label="Reset execution"
-            className="
-              flex
-              shrink-0
-              items-center
-              gap-2
-              border-2
-              border-[#171717]
-              bg-[#FFE3A3]
-              px-4
-              py-2
-              font-mono
-              text-[12px]
-              font-bold
-              shadow-[3px_3px_0_#171717]
-              transition-all
-              duration-150
-              hover:-translate-y-0.5
-              hover:shadow-[4px_4px_0_#171717]
-              active:translate-y-0
-              active:shadow-[2px_2px_0_#171717]
-            "
-          >
-            <span className="text-base leading-none">
-              ↻
-            </span>
-
-            <span className="hidden sm:inline">
-              RESET
-            </span>
-          </button>
-
-          {/* NEXT */}
-
-          <button
-            onClick={goForward}
-            disabled={isAtEnd}
-            aria-label="Go to next execution step"
-            className="
-              group
-              flex
-              shrink-0
-              items-center
-              gap-2
-              border-2
-              border-[#171717]
-              bg-[#171717]
-              px-5
-              py-2
-              font-mono
-              text-[12px]
-              font-bold
-              text-white
-              shadow-[3px_3px_0_#FFE3A3]
-              transition-all
-              duration-150
-              hover:-translate-y-0.5
-              hover:shadow-[4px_4px_0_#FFE3A3]
-              active:translate-y-0
-              active:shadow-[2px_2px_0_#FFE3A3]
-              disabled:pointer-events-none
-              disabled:opacity-25
-            "
-          >
-            <span className="hidden sm:inline">
-              NEXT
-            </span>
-
-            <span
-              className="
-                text-base
-                leading-none
-                transition-transform
-                duration-150
-                group-hover:translate-x-0.5
-              "
-            >
-              →
-            </span>
-          </button>
-
-          {/* PROGRESS */}
-
-          <div
-            className="
-              ml-2
-              min-w-0
-              flex-1
-            "
-          >
-            <div
-              className="
-                mb-1.5
-                flex
-                items-center
-                justify-between
-                font-mono
-                text-[9px]
-                font-bold
-                uppercase
-                tracking-[0.16em]
-                opacity-55
-              "
-            >
-              <span>
-                EXECUTION
-              </span>
-
-              <span>
-                {String(
-                  currentStep + 1
-                ).padStart(2, "0")}
-                /
-                {String(
-                  activeExecutionSteps.length
-                ).padStart(2, "0")}
-              </span>
-            </div>
-
-            <div
-              className="
-                relative
-                h-[8px]
-                w-full
-                border-2
-                border-[#171717]
-                bg-[#FFF9F0]
-              "
-            >
-              <div
-                className="
-                  absolute
-                  left-0
-                  top-0
-                  h-full
-                  bg-[#FFE3A3]
-                  transition-[width]
-                  duration-500
-                  ease-out
-                "
-                style={{
-                  width: `${
-                    activeExecutionSteps.length <= 1
-                      ? 0
-                      : (
-                          currentStep /
-                          (activeExecutionSteps.length - 1)
-                        ) * 100
-                  }%`,
-                }}
-              />
-
-              <div
-                className="
-                  absolute
-                  top-1/2
-                  h-[14px]
-                  w-[14px]
-                  -translate-y-1/2
-                  border-2
-                  border-[#FFF9F0]
-                  bg-[#171717]
-                  shadow-[0_0_0_1px_#171717]
-                  transition-[left]
-                  duration-500
-                  ease-out
-                "
-                style={{
-                  left: `calc(${
-                    activeExecutionSteps.length <= 1
-                      ? 0
-                      : (
-                          currentStep /
-                          (activeExecutionSteps.length - 1)
-                        ) * 100
-                  }% - 7px)`,
-                }}
-              />
-            </div>
-          </div>
-
-          {/* CURRENT STATE */}
-
-          <div
-            className="
-              hidden
-              min-w-[125px]
-              shrink-0
-              border-l-2
-              border-[#171717]
-              pl-4
-              md:block
-            "
-          >
-            <div
-              className="
-                font-mono
-                text-[9px]
-                font-bold
-                uppercase
-                tracking-[0.16em]
-                opacity-45
-              "
-            >
-              CURRENT
-            </div>
-
-            <div
-              key={`${currentStep}-${animationPhase}`}
-              className="
-                mt-1
-                font-mono
-                text-[11px]
-                font-black
-                uppercase
-                animate-[executionStateIn_0.25s_ease-out]
-              "
-            >
-              {animationPhase === "code"
-                ? "CODE"
-                : animationPhase === "flow"
-                  ? "FLOW"
-                  : animationPhase === "memory"
-                    ? "MEMORY"
-                    : isAtEnd
-                      ? "FINISHED"
-                      : step?.type ??
-                        "READY"}
-            </div>
-          </div>
+      <footer>
+        <div className="transport">
+          <button onClick={reset} aria-label="Reset execution" disabled={!count}>↺</button>
+          <button onClick={goBack} disabled={isAtStart} aria-label="Go to previous execution step">← Back</button>
+          <button className="primary" onClick={goForward} disabled={!count || isAtEnd} aria-label="Go to next execution step">Next →</button>
+          <progress aria-label="Execution progress" value={count ? currentStep + 1 : 0} max={count || 1} />
+          <span>{count ? (currentStep + 1) + " / " + count : "Ready"}</span>
         </div>
-
-        {/* ======================================================
-            WHY
-        ====================================================== */}
-
-        <div
-          className="
-            border-t
-            border-[#171717]/30
-            bg-[#FFF9F0]
-            px-6
-            py-2.5
-          "
-        >
-          <p
-            key={currentStep}
-            className="
-              text-center
-              font-mono
-              text-[12px]
-              leading-5
-              animate-[explanationIn_0.3s_ease-out]
-            "
-          >
-            <span className="mr-2 font-black">
-              WHY:
-            </span>
-
-            {step?.explanation ||
-              "Execution is ready."}
-          </p>
-        </div>
+        <p aria-live="polite">{step?.explanation || (count ? step.type : "Analyze your code to start stepping through it.")}</p>
       </footer>
-
-      {/* ========================================================
-          ANIMATION KEYFRAMES
-      ======================================================== */}
-
       <style>
         {`
-
-          @keyframes memoryUpdateIn {
-            0% {
-              opacity: 0;
-              transform:
-                translate(-10px, -50%);
-            }
-
-            100% {
-              opacity: 1;
-              transform:
-                translate(0, -50%);
-            }
-          }
-
-          @keyframes arrowMove {
-            0% {
-              opacity: 0;
-              transform:
-                translateX(-5px);
-            }
-
-            60% {
-              opacity: 1;
-              transform:
-                translateX(2px);
-            }
-
-            100% {
-              opacity: 1;
-              transform:
-                translateX(0);
-            }
-          }
 
           @keyframes oldValueOut {
             0% {
@@ -2163,34 +752,6 @@ function App() {
               opacity: 0;
               transform:
                 scale(1.035);
-            }
-          }
-
-          @keyframes explanationIn {
-            0% {
-              opacity: 0;
-              transform:
-                translateY(4px);
-            }
-
-            100% {
-              opacity: 1;
-              transform:
-                translateY(0);
-            }
-          }
-
-          @keyframes executionStateIn {
-            0% {
-              opacity: 0;
-              transform:
-                translateY(3px);
-            }
-
-            100% {
-              opacity: 1;
-              transform:
-                translateY(0);
             }
           }
 

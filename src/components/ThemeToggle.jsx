@@ -64,6 +64,20 @@ export default function ThemeToggle() {
   useEffect(() => () => timelineRef.current?.kill(), []);
 
   useEffect(() => {
+    if (!pickerOpen) return;
+    const dismiss = (event) => {
+      if (event.key === "Escape" || (event.type === "pointerdown" &&
+        !event.target.closest(".cflow-theme-control, .cflow-theme-picker"))) setPickerOpen(false);
+    };
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", dismiss);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", dismiss);
+    };
+  }, [pickerOpen]);
+
+  useEffect(() => {
     if (!pickerOpen || !pickerRef.current) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     gsap.fromTo(pickerRef.current,
@@ -76,15 +90,16 @@ export default function ThemeToggle() {
     const next = !readingMode;
     setReadingMode(next);
     applyReadingMode(next);
-    try { window.localStorage.setItem(READING_MODE_KEY, next ? "on" : "off"); } catch {}
+    try { window.localStorage.setItem(READING_MODE_KEY, next ? "on" : "off"); } catch { /* Storage is optional. */ }
   };
 
   const animateThemeChange = (nextTheme) => {
-    if (transition || nextTheme === theme) return;
+    if (transition) return;
+    if (nextTheme === theme) return setPickerOpen(false);
     const nextMeta = themeMeta(nextTheme);
     setPickerOpen(false);
     setTransition(true);
-    try { window.localStorage.setItem(STORAGE_KEY, nextTheme); } catch {}
+    try { window.localStorage.setItem(STORAGE_KEY, nextTheme); } catch { /* Storage is optional. */ }
 
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       applyTheme(nextTheme); setTheme(nextTheme); setTransition(false); return;
@@ -93,7 +108,7 @@ export default function ThemeToggle() {
     const wipe = document.createElement("div");
     wipe.className = "cflow-theme-wipe";
     wipe.style.setProperty("--wipe-color", nextMeta.id === "ink" ? "#202326" : nextMeta.color);
-    wipe.style.setProperty("--wipe-ink", "#000000");
+    wipe.style.setProperty("--wipe-ink", nextTheme === "ink" ? "white" : "black");
     wipe.innerHTML = `<div class="cflow-theme-wipe__shadow"></div><div class="cflow-theme-wipe__paper"></div><div class="cflow-theme-wipe__grain"></div><div class="cflow-theme-wipe__mark">C·FLOW&nbsp;&nbsp;/&nbsp;&nbsp;${nextMeta.name.toUpperCase()}</div>`;
     document.body.appendChild(wipe);
 
@@ -140,7 +155,7 @@ export default function ThemeToggle() {
 
       <div className="cflow-theme-control">
         <button type="button" className="cflow-theme-palette-button" onClick={() => setPickerOpen((open) => !open)} aria-label={`Choose C·FLOW theme. Current theme: ${current.name}`} aria-expanded={pickerOpen} disabled={transition}>
-          <span className="cflow-theme-palette-label">THEME</span>
+          <span className="cflow-theme-palette-label">Theme</span>
           <span className="sr-only">{current.name} theme</span>
         </button>
       </div>

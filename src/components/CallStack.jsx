@@ -23,7 +23,7 @@ function readMemoryFrames() {
   cards.forEach((card) => {
     const name = card.getAttribute("data-memory");
     if (!name) return;
-    const valueNode = card.querySelector(".font-mono.text-\\[24px\\]");
+    const valueNode = card.querySelector("[data-current-value]");
     variables[name] = valueNode?.textContent?.trim() ?? "—";
   });
 
@@ -74,7 +74,12 @@ function CallStack() {
 
     const syncFromMemory = () => {
       const nextFrames = readMemoryFrames();
-      if (nextFrames.length) applyFrames(nextFrames, true);
+      if (nextFrames.length) applyFrames(nextFrames);
+      else {
+        signatureRef.current = "";
+        setOpen(false);
+        setFrames(EMPTY_STACK);
+      }
     };
 
     const attachMemoryObserver = () => {
@@ -84,7 +89,7 @@ function CallStack() {
         return;
       }
 
-      const memorySection = card.closest("section") || card.parentElement;
+      const memorySection = card.closest(".values") || card.parentElement;
       if (!memorySection) return;
 
       observer = new MutationObserver(syncFromMemory);
@@ -170,20 +175,17 @@ function CallStack() {
         type="button"
         onClick={() => {
           setOpen((value) => !value);
-          if (!open) {
-            if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
-            hideTimerRef.current = window.setTimeout(() => setOpen(false), 3000);
-          }
+          window.clearTimeout(hideTimerRef.current);
         }}
         aria-expanded={open}
         aria-label="Toggle call stack"
-        className="fixed right-0 top-1/2 z-[950] -translate-y-1/2 border-2 border-r-0 border-[#171717] bg-[#FFE3A3] px-2 py-3 font-mono text-[9px] font-black uppercase tracking-[0.16em] shadow-[-3px_3px_0_#171717] transition-transform duration-200 hover:-translate-x-1"
+        className="stack-toggle"
       >
-        <span className="block [writing-mode:vertical-rl]">CALL STACK</span>
+        Call stack
       </button>
 
       <aside
-        ref={panelRef}
+        ref={panelRef} inert={!open}
         aria-label="Call stack"
         className="pointer-events-auto fixed bottom-[112px] right-4 z-[940] w-[260px] max-w-[calc(100vw-32px)] border-2 border-[#171717] bg-[#FFF9F0] shadow-[7px_7px_0_#171717]"
         style={{ opacity: 0 }}
