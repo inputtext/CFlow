@@ -298,7 +298,8 @@ function App({ reportLines }) {
         language === "C++" ? "cpp" : "c";
 
       const response = await fetch(
-        "http://localhost:5000/api/analyze",
+        new URL("/api/analyze", import.meta.env.VITE_CFLOW_API_URL ||
+          (import.meta.env.PROD ? "https://cflow-landing-api.onrender.com" : "http://localhost:5000")).href,
         {
           method: "POST",
           headers: {
