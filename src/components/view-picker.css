@@ -1,0 +1,17 @@
+body { margin:0 }
+.view-picker {
+  border:1px solid currentColor; border-radius:10px; padding:7px 6px;
+  font:600 13px/1.4 system-ui,sans-serif; background:#fff; color:#19191e;
+  cursor:pointer; max-width:100%;
+}
+.bar .view-picker { background:#18181c; color:#eeeef4; border-color:#35353b }
+@media(max-width:520px) {
+  .bar:has(.view-picker) .join { display:none }
+  .view-picker { font-size:12px; padding:6px 2px }
+}
+:is(.landing,.cflow-landing) :is(h1,h2,h3,h4,p,pre,figure,ul,ol) { margin-block-start:0 }
+:is(.landing,.cflow-landing) button { cursor:pointer; font-family:inherit }
+@media(max-width:540px) {
+  .cflow-landing .landing-nav-actions { gap:5px }
+  .cflow-landing .landing-nav-cta { display:none }
+}

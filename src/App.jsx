@@ -69,7 +69,10 @@ function App({ reportLines }) {
      LANGUAGE / WORKSPACE
   ============================================================ */
 
-  const [language, setLanguage] = useState(null);
+  const [language, setLanguage] = useState(() => {
+    const choice = new URLSearchParams(window.location.search).get("language");
+    return ["C", "C++"].includes(choice) ? choice : null;
+  });
   const [showWorkspace, setShowWorkspace] = useState(false);
 
   /* ============================================================
@@ -528,6 +531,7 @@ function App({ reportLines }) {
   if (!showWorkspace) {
     return (
       <main className="start">
+        <a className="preview-link" href="/?view=black">Preview landing pages ↗</a>
         <div className="eyebrow">New workspace</div>
         <h1>Choose a language</h1>
         <p>Start with a loop example or paste your own program into the editor.</p>

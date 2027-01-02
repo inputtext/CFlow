@@ -1,3 +1,4 @@
+import ViewPicker from "./ViewPicker"
 import { useState } from "react";
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/react";
 import ThemeToggle from "./ThemeToggle";
@@ -82,18 +83,29 @@ function Example() {
 }
 
 export default function ClerkGate({ children }) {
+  const preview = new URLSearchParams(location.search).get("view") === "black";
   return (
     <>
       <header className="bar">
         <a href="/" className="brand" aria-label="C·FLOW home"><img src="/favicon.svg" alt="" />C·FLOW</a>
         <Show when="signed-out">
+          <ViewPicker />
           <SignInButton><button>Sign in</button></SignInButton>
           <SignUpButton><button className="join">Get started ↗</button></SignUpButton>
         </Show>
-        <Show when="signed-in"><ThemeToggle /><UserButton /></Show>
+        <Show when="signed-in">
+          {preview ? <ViewPicker /> : <ThemeToggle />}
+          <UserButton />
+        </Show>
       </header>
-      <Show when="signed-in">{children}</Show>
-      <Show when="signed-out">
+      {!preview && <Show when="signed-in">{children}</Show>}
+      <Show when="signed-out" fallback={preview ? <BlackLanding /> : null}><BlackLanding /></Show>
+    </>
+  );
+}
+
+function BlackLanding() {
+  return (
         <main className="intro">
           <Waves />
           <div className="hero">
@@ -101,13 +113,12 @@ export default function ClerkGate({ children }) {
             <h1>See your code <em>run.</em></h1>
             <p>Step through C and C++ line by line. Follow every branch and watch variables change in memory.</p>
             <div className="actions">
-              <SignUpButton><button>Open workspace ↗</button></SignUpButton>
+              <Show when="signed-out"><SignUpButton><button>Open workspace ↗</button></SignUpButton></Show>
+              <Show when="signed-in"><a href="/">Open workspace ↗</a></Show>
               <a href="#example">Try the example ↓</a>
             </div>
           </div>
           <Example />
         </main>
-      </Show>
-    </>
   );
 }

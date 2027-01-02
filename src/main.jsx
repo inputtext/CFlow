@@ -1,29 +1,14 @@
 import { createRoot } from 'react-dom/client'
+import { lazy, Suspense } from 'react'
 
-import './index.css'
-
-import App from './App.jsx'
-import ClerkGate from './components/ClerkGate.jsx'
-import AnalysisUsageGuard from './components/AnalysisUsageGuard.jsx'
-
-import { ClerkProvider } from '@clerk/react'
-
-const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
-
-if (!PUBLISHABLE_KEY) {
-  throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY')
+// These pages have independent global styles and scroll handlers.
+// A full-page navigation keeps each experience in its own document.
+const view = new URLSearchParams(location.search).get('view')
+if (view === 'tour' || view === 'motion') {
+  const Page = lazy(view === 'tour' ? () => import('./tour.js') : () => import('./motion.jsx'))
+  createRoot(document.getElementById('root')).render(
+    <Suspense fallback={<p role="status">Loading C·FLOW…</p>}><Page /></Suspense>
+  )
+} else {
+  import('./workspace.jsx')
 }
-
-
-createRoot(document.getElementById('root')).render(
-  <>
-    <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
-      <ClerkGate>
-        <AnalysisUsageGuard>
-          {reportLines => <App reportLines={reportLines} />}
-        </AnalysisUsageGuard>
-      </ClerkGate>
-    </ClerkProvider>
-
-  </>
-)

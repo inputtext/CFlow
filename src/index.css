@@ -281,3 +281,4 @@ aside[aria-label="Call stack"] > div { background:var(--paper); border-color:var
 :root.cflow-theme-ink .cflow-flow-shell path[stroke="#FFE3A3"] { stroke:#7357d0 }
 .studio .graph > h2 strong::before { background:#e79748 }
 .studio .memory > h2 strong::before { background:#23ac8c }
+.start .preview-link { display:inline-block; margin-bottom:24px; font-size:14px; color:var(--muted); text-decoration:underline; text-underline-offset:4px }
